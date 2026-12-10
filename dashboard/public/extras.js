@@ -27,7 +27,7 @@
         sb.from('run_leaderboard').select('*').order('saved_l', { ascending: false }).limit(5).then(function (r) {
           var el = document.getElementById('x-lb');
           if (r.error || !r.data || !r.data.length) { el.textContent = r.error ? 'UNAVAILABLE' : 'NO RUNS YET'; return; }
-          el.innerHTML = '<table>' + r.data.map(function (x, i) {
+          el.innerHTML = '<table>' + r.data.filter(function (x) { return x.saved_l > 0; }).map(function (x, i) {
             return '<tr><td class="m">' + (i + 1) + '</td><td>' + esc(x.scenario_name || x.scenario_key) +
               ' <span class="m">' + esc(x.location_name) + '</span></td><td>' + esc(x.controller) +
               (x.status === 'running' ? ' <span class="m">(live)</span>' : '') + '</td><td class="n">' +

@@ -12,5 +12,6 @@ select r.id as run_id, r.compare_group, r.controller, r.status, r.scenario_key,
   cross join lateral (select y.water_l_cum from public.readings y
                        where y.run_id = n.id and y.minutes_cum <= l.minutes_cum
                        order by y.sim_time desc limit 1) b
- where r.controller <> 'none' and r.status in ('running','finished');
+ where r.controller <> 'none' and r.status in ('running','finished')
+   and b.water_l_cum - l.water_l_cum > 0;
 grant select on public.run_leaderboard to authenticated;
