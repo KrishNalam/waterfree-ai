@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
+import b from "./Board.module.css";
 import s from "./console.module.css";
 
 export type ConsoleBoardProps = {
@@ -12,12 +13,12 @@ export type ConsoleBoardProps = {
 };
 
 /**
- * Plant-schematic grid for the boxes (water rail | data centre | setup / dry cooler / heat store / greenhouse). Boxes place
+ * Plant-schematic grid for the boxes (data centre | site, greenhouse, heat store, dry cooler, cooling tower). Boxes place
  * themselves by their `con-box-<panel>` class; `<Connectors>` goes inside as the first child.
  */
 export function ConsoleBoard({ boardRef, hasTank, children }: ConsoleBoardProps) {
   return (
-    <section ref={boardRef} className={`${s["con-board"]} ${hasTank ? s["con-board-tank"] : ""}`} aria-label="Plant">
+    <section ref={boardRef} className={`${s["con-board"]} ${b.flow} ${hasTank ? `${s["con-board-tank"]} ${b.tank}` : ""}`} aria-label="Plant">
       {children}
     </section>
   );
