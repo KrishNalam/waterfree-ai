@@ -221,6 +221,7 @@ html{scroll-snap-type:y mandatory}
 <div class="wrap">
   <header>
     <h1 class="brand">Heat Reuse Console <span>· Demo A</span></h1>
+    <span class="lbl num" id="src" title="Where the numbers come from" style="color:var(--muted)">TOY MODEL (offline)</span>
     <a class="pill" href="/live" style="text-decoration:none">LIVE BACKEND →</a>
     <div class="hdr-right">
       <span class="clock num" id="clock">Mon 15 Jan 00:00</span>
@@ -367,13 +368,13 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const C = {water:css('--water'),heat:css('--heat'),cool:css('--cool'),leaf:css('--leaf'),muted:css('--muted'),line:css('--line'),fg:css('--fg'),warn:css('--warn'),line2:css('--line-2')};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n,d=0) => n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const START = Date.UTC(2024,0,15,0,0);
+let START = Date.UTC(2024,0,15,0,0);
 const WEEK = 7*24*60, STEP = 5, WF = 1.991, UA = 12, CAP = 70;
 
 // deterministic noise
 let seed = 42; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
 
-let ctl = 'rule', speed = 4, S, SP = 18, GHMAX = 900, DRYMAX = 600;
+let LIVE = null, ctl = 'rule', speed = 4, S, SP = 18, GHMAX = 900, DRYMAX = 600;
 const LOCS = {
   sto:{name:'Stockholm', coord:'59.33°N 18.07°E', base:-8, amp:3.5, drift:5, sun:1},
   mad:{name:'Madrid', coord:'40.42°N 3.70°W', base:7, amp:6, drift:3, sun:1.8},
@@ -462,7 +463,8 @@ function paintRacks(it){
 // forecast
 const fc=$('fc'); for(let i=0;i<12;i++) fc.appendChild(document.createElement('span'));
 function paintForecast(){
-  [...fc.children].forEach((s,i)=>{ const v=tout(S.t+i*60); s.style.height = `${Math.max(4,(v+22)/20*100)}%`; s.className=i===0?'now':''; s.title=`${v.toFixed(1)} °C`; });
+  const lf = LIVE && LIVE.R[ctl].fc.filter(f=>Date.parse(f.valid_time)>=Date.parse(LIVE.R[ctl].latest.sim_time)-30*60e3);
+  [...fc.children].forEach((s,i)=>{ const v=lf&&lf[i]?lf[i].temp_c:tout(S.t+i*60); s.style.height = `${Math.max(4,(v+22)/20*100)}%`; s.className=i===0?'now':''; s.title=`${v.toFixed(1)} °C`; });
 }
 
 // canvas helpers
@@ -586,7 +588,7 @@ const panels={
   dc:{t:'Data centre',lbl:'IT load and heat split (kW) · last 48 h',chart:()=>lineChart($('d-chart'),[{f:d=>d.it,c:C.fg},{f:d=>d.gh,c:C.heat},{f:d=>d.dry,c:C.cool},{f:d=>d.tw,c:C.water}],576,0,1000,''),
     note:'Rack colours are drawn from total IT load (no per-rack data). Training jobs can be deferred when the greenhouse needs no heat; the scheduler never lets a job miss its deadline.',stats:()=>[['IT energy',fmt(S.itE/1000,1)+' MWh'],['Jobs running',S.jobs],['Jobs waiting',S.wait],['Deadlines missed',0]]},
   setup:{t:'Site & weather',lbl:'Outdoor temperature (°C) · last 48 h',chart:()=>lineChart($('d-chart'),[{f:d=>d.to,c:C.cool,fill:false}],576,-25,5,'°'),
-    stats:()=>[['Location','Stockholm'],['Scenario','Winter week'],['Controller',ctl],['Speed','×'+speed]]},
+    stats:()=>[['Location',LOC.name],['Scenario',LOC.scen||'Winter week'],['Controller',ctl],['Speed','×'+speed]]},
   dry:{t:'Dry cooler',lbl:'Dry cooler heat (kW) · last 48 h',chart:()=>lineChart($('d-chart'),[{f:d=>d.dry,c:C.cool,fill:true}],576,0,700,''),
     stats:()=>[['Now',fmt(S.hist.at(-1)?.dry||0)+' kW'],['Fan',S.fanKw.toFixed(1)+' kW'],['Limit',DRYMAX+' kW'],['Water','none']]},
   gh:{t:'Greenhouse',note:'Plants are illustrative until the crop model lands (M3). Sun and vent are part of the heat balance: heat vented on sunny afternoons is wasted.',lbl:'Inside vs outside temperature (°C) · last 48 h',chart:()=>lineChart($('d-chart'),[{f:d=>d.ght,c:C.leaf},{f:d=>d.to,c:C.cool}],576,-25,25,'°'),
@@ -602,8 +604,8 @@ document.querySelectorAll('.box,#b-feed').forEach(b=>{ b.addEventListener('click
 $('d-close').onclick=closePanel; $('scrim').onclick=closePanel; addEventListener('keydown',e=>{ if(e.key==='Escape') closePanel(); });
 
 // controls
-const setCtl=c=>{ ctl=c; $('c-rule').setAttribute('aria-pressed',c==='rule'); $('c-none').setAttribute('aria-pressed',c==='none'); $('ctl-chip').textContent='controller: '+c; S.prev=null; };
-['pump','sensor'].forEach(k=>{ const b=$('f-'+k); b.addEventListener('click',e=>{ e.stopPropagation(); faults[k]=!faults[k]; b.setAttribute('aria-pressed',faults[k]); S.prev=null; render(S.hist.at(-1)); }); b.addEventListener('keydown',e=>e.stopPropagation()); });
+const setCtl=c=>{ ctl=c; if(LIVE) liveShow(); $('c-rule').setAttribute('aria-pressed',c==='rule'); $('c-none').setAttribute('aria-pressed',c==='none'); $('ctl-chip').textContent='controller: '+c; S.prev=null; };
+['pump','sensor'].forEach(k=>{ const b=$('f-'+k); b.addEventListener('click',e=>{ e.stopPropagation(); if(LIVE){ liveFault(k); return; } faults[k]=!faults[k]; b.setAttribute('aria-pressed',faults[k]); S.prev=null; render(S.hist.at(-1)); }); b.addEventListener('keydown',e=>e.stopPropagation()); });
 $('w-info').addEventListener('click',e=>{ e.stopPropagation(); openPanel('water'); });
 $('c-rule').onclick=()=>setCtl('rule'); $('c-none').onclick=()=>setCtl('none');
 const openCtl=()=>{ closePanel(); $('ctl').classList.add('open'); $('ctl').setAttribute('aria-hidden','false'); $('scrim').classList.add('open'); $('ctl-close').focus(); };
@@ -619,10 +621,171 @@ const restart=()=>{ reset(); let r; for(let i=0;i<360;i++) r=step(); render(r); 
 $('loc').addEventListener('change',e=>{ LOC=LOCS[e.target.value]; $('loc-name').textContent=LOC.name; $('loc-coord').textContent=LOC.coord; restart(); });
 $('restart').onclick=restart;
 
+// ---- LIVE DATA: drive the same render() from the real backend (Supabase); the toy model above is the offline fallback.
+const SB_URL = 'https://poctpnihztnomhuwogba.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvY3RwbmloenRub21odXdvZ2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzY1MDgsImV4cCI6MjExMjUxMjUwOH0.dAiWsACVZpotBrzfCynFBRuy7BIcHNULh-sJQGb1lKc';
+const FAULT_KIND = {pump:'pump_failure', sensor:'sensor_dropout'};
+const N_ = '(-?[\\d.]+)';
+const PLAIN = [ // port of lib/plain-reason.ts
+  [/^MPC \S+ h plan$/,null],[/^vent /,null],[/^greenhouse .* vent setpoint/,null],[/^gas boiler backs up/,null],[/^safe mode active$/,null],
+  [/^training runs now(?! \(greenhouse needs)/,null],
+  [new RegExp(`^Greenhouse ${N_} °C < ${N_} °C heating setpoint → up to ${N_} kW to greenhouse`),'greenhouse is cold ($1 °C), so up to $3 kW of server heat goes to it'],
+  [new RegExp(`^Greenhouse ${N_} °C ≥ .*no heat needed`),'greenhouse is warm enough ($1 °C), no heat needed'],
+  [new RegExp(`^up to ${N_} kW to greenhouse`),'up to $1 kW of server heat goes to the greenhouse'],
+  [new RegExp(`^heat store charging up to ${N_} kW`),'saving up to $1 kW as hot water for later'],
+  [new RegExp(`^heat store discharging up to ${N_} kW`),'using stored hot water (up to $1 kW)'],
+  [new RegExp(`^outdoor ${N_} °C ≤ ${N_} °C → dry cooler up to ${N_} kW`),'it is $1 °C outside, so outdoor air cooling takes up to $3 kW (no water)'],
+  [/^training deferred/,'moved some computer work to when the greenhouse needs heat'],
+  [/^training runs now \(greenhouse needs heat\)/,'running computer work now, the greenhouse needs the heat'],
+  [/^baseline: all heat to cooling tower/,'no fix: all heat goes to the cooling tower, which evaporates water'],
+  [/^greenhouse loop pump fault/,'the greenhouse pump is broken, so no heat can go there'],
+  [/^Greenhouse sensor stale/,'greenhouse sensor went quiet, so no heat is sent there to play safe'],
+  [new RegExp(`^gas boiler holds ${N_} °C`),'the gas boiler keeps the greenhouse at $1 °C'],
+  [/^Startup:/,'starting up with everything at safe settings'],
+];
+function plainReason(reason){
+  const parts=[];
+  for(const raw of (reason||'').split('; ')){
+    const clause=raw.replace(/^plan: /,'').trim(); let text=clause;
+    for(const [re,out] of PLAIN){ const m=clause.match(re); if(m){ text=out===null?null:out.replace(/\$(\d)/g,(_,i)=>m[+i]); break; } }
+    if(text && !parts.includes(text)) parts.push(text);
+  }
+  const o=parts.join('; '); return o ? o[0].toUpperCase()+o.slice(1)+'.' : (reason||'');
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const loadScript = src => new Promise((ok,no)=>{ const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=no; document.head.appendChild(e); });
+const tMin = iso => (Date.parse(iso)-START)/60000;
+// one reading (or readings_series row) → the toy's per-step record
+const toR = (x, prev) => ({ t:tMin(x.sim_time||x.bucket), to:x.t_out_c ?? prev?.to ?? 0, it:x.it_kw ?? 0,
+  gh:(x.q_gh_kw ?? 0)+(x.q_tank_in_kw ?? 0), dry:x.q_dry_kw ?? 0, tw:x.q_tower_kw ?? 0, boiler:x.q_backup_kw ?? 0,
+  ght:x.gh_temp_c ?? prev?.ght ?? SP, vent:x.q_vent_kw ?? 0, sun:x.q_sun_kw ?? 0, ghDirect:x.q_gh_kw ?? 0 });
+function pushHist(R, r){ const h=R.hist, last=h.at(-1); if(last && Math.floor(last.t/5)===Math.floor(r.t/5)) h[h.length-1]=r; else if(!last || r.t>last.t){ h.push(r); if(h.length>WEEK/STEP) h.shift(); } }
+
+async function liveBoot(toyTimer){
+  try {
+    await Promise.race([liveInit(toyTimer), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);
+  } catch(e){ console.warn('[console] live data unavailable, staying on toy model:', e); if(LIVE && LIVE.timer) clearInterval(LIVE.timer); LIVE=null; }
+}
+async function liveInit(toyTimer){
+  await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
+  const sb = window.supabase.createClient(SB_URL, SB_KEY);
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ const { error } = await sb.auth.signInWithPassword({ email:'demo-a@example.com', password:'demo-a-password' }); if(error) throw error; }
+  const { data:site, error:se } = await sb.from('sites').select('*').eq('slug','demo-a').maybeSingle(); if(se||!site) throw se||new Error('no site');
+  const { data:runs, error:re } = await sb.from('runs').select('*').eq('site_id',site.id).in('status',['running','requested'])
+    .in('controller',['rule','none']).not('compare_group','is',null).order('created_at',{ascending:false}).limit(20);
+  if(re) throw re;
+  const g = (runs||[]).map(r=>r.compare_group).find(g=>['rule','none'].every(c=>runs.some(r=>r.compare_group===g&&r.controller===c)));
+  if(!g) throw new Error('no running rule|none pair');
+  const run = c => runs.find(r=>r.compare_group===g && r.controller===c);
+  const { data:scen } = await sb.from('scenarios').select('name,location_name,lat,lon').eq('key',run('rule').scenario_key).maybeSingle();
+  const L = { sb, site, ruleFaults:{pump:false,sensor:false}, timer:null, R:{} };
+  for(const c of ['rule','none']) L.R[c] = { run:run(c), latest:null, hist:[], feed:[], changes:0, fc:[], fcHour:null };
+  START = Date.parse(L.R.rule.run.sim_start);
+  await Promise.all(['rule','none'].map(c => loadRun(L, c)));
+  if(!L.R.rule.latest || !L.R.none.latest) throw new Error('no readings yet');
+  await loadFaults(L);
+  // commit: switch the page over
+  clearInterval(toyTimer); LIVE = L;
+  SP = site.heating_setpoint_c ?? 18; GHMAX = site.gh_loop_capacity_kw ?? 900; DRYMAX = site.dry_max_kw ?? 600;
+  if(scen){ const lat=scen.lat, lon=scen.lon;
+    LOC = {...LOC, name:scen.location_name, scen:scen.name, coord:`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(2)}°${lon>=0?'E':'W'}`};
+    $('loc-name').textContent=LOC.name; $('loc-coord').textContent=LOC.coord; }
+  const chips=document.querySelectorAll('#b-setup .chips .chip');
+  if(chips[0] && scen) chips[0].textContent=scen.name; if(chips[1]) chips[1].textContent='seed '+L.R.rule.run.seed;
+  // controls the runner can't change on a live run
+  $('loc').closest('.field').hidden=true; $('sp').closest('.group').hidden=true; $('restart').closest('.group').hidden=true;
+  $('src').textContent='● LIVE DATA'; $('src').style.color='var(--leaf)';
+  liveShow();
+  const ids = `${L.R.rule.run.id},${L.R.none.run.id}`, byId = id => ['rule','none'].find(c=>L.R[c].run.id===id);
+  sb.channel('console-live')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'readings',filter:`run_id=in.(${ids})`},p=>{ const c=byId(p.new.run_id); if(c) onReading(L,c,p.new); })
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'decisions',filter:`run_id=in.(${ids})`},p=>{ const c=byId(p.new.run_id); if(c) onDecision(L,c,p.new); })
+    .on('postgres_changes',{event:'*',schema:'public',table:'faults',filter:`run_id=eq.${L.R.rule.run.id}`},()=>loadFaults(L))
+    .subscribe();
+  // safety net if realtime drops: poll latest every 15 s
+  setInterval(()=>['rule','none'].forEach(async c=>{ const { data } = await sb.from('readings').select('*').eq('run_id',L.R[c].run.id).order('sim_time',{ascending:false}).limit(1); if(data?.[0]) onReading(L,c,data[0]); }), 15000);
+  L.timer = setInterval(liveRender, 400);
+}
+async function loadRun(L, c){
+  const R=L.R[c], sb=L.sb, id=R.run.id;
+  const [rd, dec, cnt] = await Promise.all([
+    sb.from('readings').select('*').eq('run_id',id).order('sim_time',{ascending:false}).limit(1),
+    sb.from('decisions').select('id,sim_time,reason,command_changed,override_applied').eq('run_id',id).or('command_changed.eq.true,override_applied.eq.true').order('sim_time',{ascending:false}).limit(60),
+    sb.from('decisions').select('id',{count:'exact',head:true}).eq('run_id',id).eq('command_changed',true),
+  ]);
+  if(rd.error) throw rd.error;
+  R.latest = rd.data?.[0] || null; R.feed = dec.data || []; R.changes = cnt.count || R.feed.length;
+  if(!R.latest) return;
+  const to = Date.parse(R.latest.sim_time);
+  const { data:rows } = await sb.rpc('readings_series',{ p_run:id, p_from:new Date(to-48*3600e3).toISOString(), p_to:new Date(to).toISOString(), p_bucket_min:5 });
+  let prev=null; for(const x of rows||[]){ if(x.it_kw==null) continue; prev=toR(x,prev); pushHist(R,prev); }
+  pushHist(R, toR(R.latest, R.hist.at(-1)));
+  await loadForecast(L, c);
+}
+async function loadForecast(L, c){
+  const R=L.R[c], hour=R.latest.sim_time.slice(0,13); if(R.fcHour===hour) return; R.fcHour=hour;
+  const { data } = await L.sb.rpc('forecast_at',{ p_run:R.run.id, p_at:R.latest.sim_time });
+  if(data) R.fc = data.slice().sort((a,b)=>Date.parse(a.valid_time)-Date.parse(b.valid_time));
+}
+async function loadFaults(L){
+  const { data } = await L.sb.from('faults').select('kind,cleared_at').eq('run_id',L.R.rule.run.id).is('cleared_at',null);
+  if(!data) return;
+  L.ruleFaults = { pump:data.some(f=>f.kind==='pump_failure'), sensor:data.some(f=>f.kind==='sensor_dropout') };
+  for(const k of ['pump','sensor']) $('f-'+k).setAttribute('aria-pressed', L.ruleFaults[k]);
+}
+async function liveFault(k){
+  const L=LIVE, b=$('f-'+k), on=L.ruleFaults[k]; b.disabled=true;
+  const { error } = await L.sb.rpc(on?'clear_fault':'inject_fault',{ p_run:L.R.rule.run.id, p_kind:FAULT_KIND[k] });
+  if(error) console.warn('[console] fault rpc failed', error);
+  await loadFaults(L); b.disabled=false;
+}
+function onReading(L, c, x){
+  const R=L.R[c]; if(R.latest && Date.parse(x.sim_time)<=Date.parse(R.latest.sim_time)) return;
+  R.latest=x; pushHist(R, toR(x, R.hist.at(-1))); loadForecast(L, c);
+  if(c==='rule' && Array.isArray(x.faults_active)){ const p=x.faults_active.includes('pump_failure'), s=x.faults_active.includes('sensor_dropout'); if(p!==L.ruleFaults.pump||s!==L.ruleFaults.sensor) loadFaults(L); }
+}
+function onDecision(L, c, d){
+  const R=L.R[c]; if(d.command_changed) R.changes++;
+  if(!(d.command_changed||d.override_applied)) return;
+  R.feed.unshift(d); R.feed.length=Math.min(R.feed.length,60);
+  if(c===ctl) feedLi(d, true, true);
+}
+function feedLi(d, isNew, top){
+  const li=document.createElement('li'); if(isNew) li.className='new';
+  li.innerHTML=`<time class="num">${stamp(tMin(d.sim_time))}</time><span class="why">${esc(plainReason(d.reason))}</span>`;
+  const ol=$('feed'); top?ol.prepend(li):ol.appendChild(li); while(ol.children.length>60) ol.lastChild.remove();
+}
+function liveShow(){ // controller toggle / first paint: swap the displayed run
+  const R=LIVE.R[ctl]; S.hist=R.hist; $('feed').innerHTML=''; R.feed.forEach(d=>feedLi(d,false,false)); liveRender();
+}
+function liveRender(){
+  const L=LIVE, R=L.R[ctl], x=R.latest, ru=L.R.rule.latest, no=L.R.none.latest; if(!x) return;
+  const r=S.hist.at(-1);
+  Object.assign(faults, ctl==='rule' ? L.ruleFaults : {pump:false,sensor:false});
+  S.mode = ctl==='none' ? 'baseline' : faults.sensor ? 'safe' : 'normal';
+  // totals: rule vs none (real cumulatives)
+  S.water=ru.water_l_cum||0; S.base=no.water_l_cum||0; S.gas=ru.gas_kwh_cum||0; S.gasBase=no.gas_kwh_cum||0;
+  S.pumpE=ru.gh_pump_kwh_cum||0; S.dryFanE=ru.dry_fan_kwh_cum||0; S.towerFanE=ru.tower_fan_kwh_cum||0;
+  S.baseTowerFanE=(no.gh_pump_kwh_cum||0)+(no.dry_fan_kwh_cum||0)+(no.tower_fan_kwh_cum||0);
+  // displayed run
+  S.t=r.t; S.itE=x.it_kwh_cum||0; S.jobs=x.jobs_running??0; S.wait=x.jobs_waiting??0; S.deferred=Math.round((x.jobs_deferred_min_cum||0)/60);
+  S.comfort=x.comfort_min_cum||0; S.minutes=x.minutes_cum||0; S.changes=R.changes; S.fanKw=r.dry/600*8; S.vent=r.vent; S.sun=r.sun; S.ght=r.ght;
+  S.growth=S.minutes/60*(S.minutes?S.comfort/S.minutes:1); // illustrative, as before
+  render(r);
+  const site=L.site, lo=site.band_low_c??SP-2, hi=site.band_high_c??SP+2;
+  $('gh-in').textContent=fmt(r.ghDirect)+' kW reused';
+  $('L-dead').textContent=`${x.jobs_missed_cum||0} missed`;
+  $('gh-band').textContent=`band ${lo}–${hi} °C`; $('L-comfort-g').textContent=`time in ${lo}–${hi} °C band`;
+  $('tmark').classList.toggle('out', r.ght<lo || r.ght>hi);
+  $('st-age').textContent=`last reading ${Math.max(0,(Date.now()-Date.parse(x.received_at))/1000).toFixed(1)} s ago`;
+  $('ctl-chip').textContent='controller: '+ctl;
+}
 // boot: pre-run 30 sim-hours so charts open populated
 reset(); let last; for(let i=0;i<360;i++) last=step(); render(last);
-setInterval(()=>{ let r; for(let i=0;i<speed;i++) r=step(); render(r); }, 400);
+const toyTimer = setInterval(()=>{ let r; for(let i=0;i<speed;i++) r=step(); render(r); }, 400);
+liveBoot(toyTimer);
 addEventListener('resize',()=>render(S.hist.at(-1)));
 animDash();
 })();
 </script>
+<div id="extras"></div><script src="/extras.js" defer></script>
