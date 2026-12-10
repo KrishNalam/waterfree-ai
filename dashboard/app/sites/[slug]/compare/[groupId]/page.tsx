@@ -51,7 +51,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <p>
-        <Link href={`/sites/${site.slug}`}>← {site.name}</Link>
+        <Link href={`/sites/${site.slug}/runs`}>← {site.name}</Link>
       </p>
       <h1>Compare: {[pick.none, pick.rule, pick.mpc].filter(Boolean).map((r) => r?.controller).join(" vs ")}</h1>
       <CompareView

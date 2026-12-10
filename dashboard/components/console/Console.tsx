@@ -100,8 +100,8 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
         <h1 className={s["con-brand"]}>
           Heat Reuse Console <span>· {site.name}</span>
         </h1>
-        <Link href={`/sites/${site.slug}`} className={s["con-back"]}>
-          ← runs
+        <Link href={`/sites/${site.slug}/runs`} className={s["con-back"]}>
+          ← runs · Start a run / all runs →
         </Link>
         <div className={s["con-hdr-right"]}>
           {realtime === "reconnecting" ? (

@@ -52,7 +52,7 @@ export function SiteBox(p: SiteBoxProps) {
       <div>
         <div className={s["con-lbl"]}>Next 12 h</div>
         {bars.length === 0 ? (
-          <div className={s["con-legend"]}>no forecast yet</div>
+          null
         ) : (
           <div className={s["con-fc"]} data-testid="site-forecast" role="img" aria-label="Forecast temperature, next 12 hours">
             {bars.map((b, i) => (
