@@ -1,7 +1,7 @@
 "use client";
 
 import type { ConsoleReading } from "@/lib/console";
-import { heatSplit, racksIllustrative, type HeatSplitKey } from "@/lib/console";
+import { heatSplit, type HeatSplitKey } from "@/lib/console";
 import { lastHours, sparkAreaPath, sparkPath, type SparkPoint } from "@/lib/console-draw";
 import { formatKwh } from "@/lib/metrics";
 import { ConsoleBox, type PanelKey } from "./Box";
@@ -26,7 +26,7 @@ export type DataCentreBoxProps = {
 };
 
 const SPARK_W = 600;
-const SPARK_H = 40;
+const SPARK_H = 40; // sparkline <=80px tall
 
 const SPLIT_LABEL: Record<HeatSplitKey, string> = { greenhouse: "greenhouse", tank: "heat store", dry: "dry cooler", tower: "tower" };
 
@@ -38,13 +38,12 @@ export function DataCentreBox({ latest, series, itCapacityKw, details = false, o
   );
   const line = sparkPath(pts, SPARK_W, SPARK_H, { min: 0 });
   const area = sparkAreaPath(pts, SPARK_W, SPARK_H, { min: 0 });
-  const racks = racksIllustrative(latest.it_kw, itCapacityKw);
   return (
     <ConsoleBox panel="dc" label="Data centre" className={className} onOpenPanel={onOpenPanel}>
       <h2 className={s["con-h2"]}>
         Data centre
-        {typeof itCapacityKw === "number" && itCapacityKw > 0 && <em>{fmt(itCapacityKw)} kW IT capacity</em>}
       </h2>
+      <div className={s["con-cap"]}>Servers make heat</div>
       <div className={s["con-dc-head"]}>
         <div>
           <div className={s["con-lbl"]}>IT load</div>
@@ -66,21 +65,6 @@ export function DataCentreBox({ latest, series, itCapacityKw, details = false, o
           </>
         )}
       </div>
-      {details && (
-        <div className={s["con-more"]}>
-          <div
-            className={s["con-racks"]}
-            role="img"
-            aria-label={`${racks.lit} of ${racks.total} racks lit (illustrative)`}
-            data-testid="dc-racks"
-          >
-            {Array.from({ length: racks.total }, (_, i) => (
-              <b key={i} className={i < racks.lit ? s["con-rack-hot"] : undefined} />
-            ))}
-          </div>
-          <div className={s["con-legend"]}>racks are illustrative: no per-rack data, lit share follows IT load</div>
-        </div>
-      )}
       <div className={s["con-spark-wrap"]}>
         <div className={s["con-lbl"]}>IT load · last 24 h</div>
         <svg

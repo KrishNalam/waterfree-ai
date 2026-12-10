@@ -22,8 +22,9 @@ export function GreenhouseBox({ view, growthDay, details = false, onOpenPanel, c
   return (
     <ConsoleBox panel="gh" label="Greenhouse" className={className} onOpenPanel={onOpenPanel}>
       <h2 className={s["con-h2"]}>
-        Greenhouse <em>plants illustrative</em>
+        Greenhouse
       </h2>
+      <div className={s["con-cap"]}>Plants use the heat (no gas boiler)</div>
       <div className={s["con-row"]}>
         <div className={`${s["con-num"]} ${s["con-gh-temp"]}`}>
           {offline ? (
@@ -71,7 +72,7 @@ export function GreenhouseBox({ view, growthDay, details = false, onOpenPanel, c
           </span>
         </div>
       )}
-      <div className={s["con-plants"]} aria-label={`Plants (${view.illustrativeLabel})`} role="img">
+      <div className={s["con-plants"]} aria-label="Plants" role="img">
         <Plants />
       </div>
       <div className={s["con-row"]}>
