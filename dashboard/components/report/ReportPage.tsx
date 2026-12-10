@@ -75,10 +75,69 @@ function useNoneTotals(noneRunId: string): NoneTotals {
   return totals;
 }
 
+type WaterPt = { h: number; l: number };
+
+/** Tower water burned over sim time for one run (latest 1000 readings, polled). */
+function useWaterSeries(runId: string): WaterPt[] {
+  const supabase = useMemo(() => createClient(), []);
+  const [pts, setPts] = useState<WaterPt[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      // ponytail: latest 1000 rows only (PostgREST cap); downsample server-side if the full week is wanted
+      const { data } = await supabase
+        .from("readings").select("minutes_cum, water_l_cum").eq("run_id", runId)
+        .order("sim_time", { ascending: false }).limit(1000).abortSignal(AbortSignal.timeout(5000));
+      if (!cancelled && data?.length) setPts(data.map((r) => ({ h: r.minutes_cum / 60, l: r.water_l_cum })).reverse());
+    };
+    void load().catch(() => {});
+    const id = setInterval(() => void load().catch(() => {}), NONE_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [runId, supabase]);
+  return pts;
+}
+
+const WC_W = 600;
+const WC_H = 200;
+
+/** Two lines: tower water burned without the fix (red) vs with it (blue); the gap is the water saved. */
+function WaterChart({ ruleRunId, noneRunId }: { ruleRunId: string; noneRunId: string }) {
+  const rule = useWaterSeries(ruleRunId);
+  const none = useWaterSeries(noneRunId);
+  const all = [...rule, ...none];
+  if (all.length < 2) return <p className={r.chartNote}>WATER SAVED OVER TIME — waiting for readings…</p>;
+  const h0 = Math.min(...all.map((p) => p.h));
+  const h1 = Math.max(h0 + 1e-6, ...all.map((p) => p.h));
+  const l1 = Math.max(1, ...all.map((p) => p.l));
+  const line = (pts: WaterPt[]) =>
+    pts.map((p) => `${(((p.h - h0) / (h1 - h0)) * WC_W).toFixed(1)},${(WC_H - (p.l / l1) * WC_H).toFixed(1)}`).join(" ");
+  const saved = (none.at(-1)?.l ?? 0) - (rule.at(-1)?.l ?? 0);
+  return (
+    <figure className={r.chart} data-testid="water-chart">
+      <figcaption className={r.chartTitle}>WATER SAVED OVER TIME <span>· gap between the lines = {fmt(Math.max(0, saved))} L saved</span></figcaption>
+      <div className={r.chartBody}>
+        <span className={r.chartY}>{fmt(l1)} L<br />tower water burned<br />0 L</span>
+        <svg viewBox={`0 0 ${WC_W} ${WC_H}`} preserveAspectRatio="none" role="img" aria-label="Tower water burned over time, with and without the fix">
+          <polyline points={line(none)} fill="none" stroke="#d0141e" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          <polyline points={line(rule)} fill="none" stroke="#3b9cff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <p className={r.chartX}>
+        <span>hour {h0.toFixed(1)}</span>
+        <span><b style={{ color: "#d0141e" }}>━ without the fix</b> &nbsp; <b style={{ color: "#3b9cff" }}>━ with the fix</b> &nbsp; (simulated hours)</span>
+        <span>hour {h1.toFixed(1)}</span>
+      </p>
+    </figure>
+  );
+}
+
 export type ReportPageProps = { data: ConsoleData; commands: CommandRow[]; location: string; noneRunId: string; ruleRunId: string };
 
 export function ReportPage({ data: initial, commands: initialCommands, location, noneRunId, ruleRunId }: ReportPageProps) {
-  const { data, commands, realtime, error } = useConsoleData(initial, initialCommands);
+  const { data, commands, loadSeries, realtime, error } = useConsoleData(initial, initialCommands);
   const boardRef = useRef<HTMLElement | null>(null);
   const { run, latest, baseline } = data;
   const router = useRouter();
@@ -132,6 +191,7 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
             <Link href="/?c=none" aria-current={!fixOn ? "true" : undefined}>OFF</Link>
           </div>
         </div>
+        <WaterChart ruleRunId={ruleRunId} noneRunId={noneRunId} />
       </section>
 
       {latest ? (
@@ -145,8 +205,8 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
                 flows={{ gh: latest.q_gh_kw, tankIn: latest.q_tank_in_kw, tankOut: latest.q_tank_out_kw, dry: latest.q_dry_kw, tower: latest.q_tower_kw }}
               />
               {totals ? <WaterBox totals={totals} latest={latest} towerKw={latest.q_tower_kw} details={false} onOpenPanel={noPanel} /> : null}
-              {/* TODO: site capacity isn't passed to the report page; 1 MW demo site assumed. Load chart hidden via .plant CSS. */}
-              <DataCentreBox latest={latest} series={[]} itCapacityKw={1000} details={false} onOpenPanel={noPanel} />
+              {/* TODO: site capacity isn't passed to the report page; 1 MW demo site assumed. */}
+              <DataCentreBox latest={latest} series={loadSeries} itCapacityKw={1000} details={false} onOpenPanel={noPanel} />
               <SiteBox
                 locationName={location}
                 lat={null /* TODO: scenario lat/lon not passed to the report page */}

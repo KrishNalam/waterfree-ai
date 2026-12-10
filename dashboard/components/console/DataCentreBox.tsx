@@ -69,7 +69,6 @@ export function DataCentreBox({ latest, series, itCapacityKw, details = false, o
         <div className={s["con-lbl"]}>IT load · last 24 h</div>
         <svg
           className={s["con-spark"]}
-          style={{ height: 40 }}
           viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
           preserveAspectRatio="none"
           role="img"
