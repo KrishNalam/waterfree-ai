@@ -25,4 +25,5 @@ th, td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--lin
 /* Console page (T045): wider than the 960px reading column. */
 main:has(> .console-root) { max-width:1400px; padding:.75rem; }
 /* Report landing page: full width, no reading column. */
-main:has(> .report-root) { max-width:none; padding:0; }
+main:has(> .report-root) { max-width:none; padding:0; background:#0b0d10; }
+body:has(.report-root) { background:#0b0d10; color:#e8e8e8; }

@@ -1,7 +1,7 @@
 .page {
-  --ink: #111; --paper: #fff; --muted: #595959; --faint: #c9c9c9;
-  --heat: #c46f00; --saved: #1565c0; --wasted: #d0141e; --ok: #0cab2c;
-  color-scheme: light;
+  --ink: #e8e8e8; --paper: #0b0d10; --bg: #0b0d10; --muted: #8a8a8a; --faint: #2a2f36; --lines: #2a2f36;
+  --heat: #ff8a3d; --saved: #3fa7ff; --wasted: #d0141e; --ok: #0cab2c;
+  color-scheme: dark;
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
