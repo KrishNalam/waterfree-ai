@@ -8,7 +8,10 @@
   font: 15px/1.7 var(--font-report), "Source Code Pro", ui-monospace, monospace;
   text-transform: uppercase;
   padding: 1rem 2rem;
+  box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: clip;
 }
+.page > *, .heroRow > *, .headRow > *, .cols > * { min-width: 0; }
+.big, .headRow, .loc { overflow-wrap: anywhere; }
 .page *:not(.plant *) { font-family: inherit; }
 .header { padding-bottom: .25rem; }
 .headRow { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-weight: 700; letter-spacing: .04em; }
@@ -21,15 +24,15 @@
 .pitch { margin: 0; color: var(--muted); }
 .ticker { margin: 0 0 .25rem; font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 700; color: var(--wasted); }
 .heroRow { margin-top: .5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
-.big { margin: 0; font-size: clamp(2rem, 5vw, 4rem); font-weight: 800; line-height: 1.15; display: flex; flex-wrap: wrap; gap: .25em 1em; align-items: baseline; }
+.big { margin: 0; font-size: clamp(1.4rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.15; display: flex; flex-wrap: wrap; gap: .25em 1em; align-items: baseline; }
 .saved { color: var(--saved); }
 .wasted { color: var(--wasted); }
 .fix { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
 .fix a { color: var(--muted); text-decoration: none; border: 2px solid var(--faint); padding: .1rem .7rem; }
 .fix a[aria-current="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .page { padding: 1rem; } }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } .page { padding: 1rem; } }
 .starting { color: var(--muted); }
 .error { color: var(--wasted); }
-.plant { text-transform: none; padding: 0; background: transparent; }
+.plant { text-transform: none; padding: 0; background: transparent; min-width: 0; max-width: 100%; }
 .plant [class*="con-spark-wrap"] { display: none; }
