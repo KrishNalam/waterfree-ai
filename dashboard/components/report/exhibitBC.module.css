@@ -1,0 +1,6 @@
+.line{margin:4px 0;font-size:13px;text-transform:uppercase;letter-spacing:.02em}
+.red{color:#d0141e;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid #111;background:#fff;color:#111;padding:10px 14px;font:inherit;font-size:13px;text-transform:uppercase;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.note{margin:8px 0 0;font-size:12px;color:#595959;text-transform:uppercase}
