@@ -18,12 +18,12 @@
 .loc { color: var(--muted); }
 .rule { border-top: 4px double var(--ink); padding: .9rem 0; }
 .bar { display: block; margin: 0 0 .75rem; padding: .15rem .6rem; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; letter-spacing: .06em; }
-.pitch { margin: 0 0 .5rem; color: var(--muted); }
-.heroRow { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.pitch { margin: 0; color: var(--muted); }
+.ticker { margin: 0 0 .25rem; font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 700; color: var(--wasted); }
+.heroRow { margin-top: .5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
 .big { margin: 0; font-size: clamp(2rem, 5vw, 4rem); font-weight: 800; line-height: 1.15; display: flex; flex-wrap: wrap; gap: .25em 1em; align-items: baseline; }
 .saved { color: var(--saved); }
 .wasted { color: var(--wasted); }
-.tubs { font-size: .5em; color: var(--ink); }
 .fix { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
 .fix a { color: var(--muted); text-decoration: none; border: 2px solid var(--faint); padding: .1rem .7rem; }
 .fix a[aria-current="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }

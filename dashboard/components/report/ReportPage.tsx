@@ -13,9 +13,35 @@ import { ExhibitB, ExhibitC } from "./ExhibitBC";
 import { Header } from "./Header";
 import r from "./report.module.css";
 
-const BATHTUB_L = 150;
 const NONE_POLL_MS = 10_000;
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+
+const TOWER_L_PER_S = 0.2604; // typical 1 MW data centre's evaporation
+
+/** Epoch ms of 17:30 today, America/Toronto wall time (DST-correct via Intl). */
+function torontoStartMs(now: number): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+      .formatToParts(now).map((x) => [x.type, Number(x.value)]),
+  );
+  const offset = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(now / 1000) * 1000;
+  return Date.UTC(p.year, p.month - 1, p.day, 17, 30) - offset;
+}
+
+/** Litres evaporated since 5:30 PM Toronto; placeholder on the server, ticks every 200 ms on the client. */
+function Ticker() {
+  const [litres, setLitres] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => {
+      const now = Date.now();
+      setLitres(Math.max(0, (now - torontoStartMs(now)) / 1000) * TOWER_L_PER_S);
+    };
+    tick();
+    const id = setInterval(tick, 200);
+    return () => clearInterval(id);
+  }, []);
+  return <p className={r.ticker} data-testid="ticker">💧 {litres === null ? "—" : fmt(litres)} L</p>;
+}
 
 type NoneTotals = { waterL: number; gasKwh: number } | null;
 
@@ -75,16 +101,14 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
       {error ? <p className={r.error} role="alert">{error}</p> : null}
 
       <section className={`${r.rule} ${r.hero}`}>
-        <p className={r.pitch}>
-          A DATA CENTRE EVAPORATES ~157,000 L OF WATER A WEEK TO DUMP ITS HEAT.
-          <br />
-          WE PIPE THE HEAT INTO A GREENHOUSE INSTEAD.
-        </p>
+        <p className={r.pitch}>SINCE BUILDER DAY STARTED (5:30 PM), A TYPICAL 1 MW DATA CENTRE EVAPORATED</p>
+        <Ticker />
+        <p className={r.pitch}>THAT HEAT COULD HAVE GROWN MANGOES IN TORONTO. 🥭</p>
+        <p className={r.pitch}>↓ HERE&apos;S THE FIX, SIMULATED LIVE</p>
         <div className={r.heroRow}>
           {waterL !== null ? (
             <p className={`${r.big} ${fixOn ? r.saved : r.wasted}`} data-testid="hero-water">
-              💧 {fmt(waterL)} L {fixOn ? "SAVED" : "WASTED"}
-              {fixOn ? <span className={r.tubs}>🛁 {fmt(waterL / BATHTUB_L)} BATHTUBS</span> : null}
+              {fixOn ? "WITH" : "WITHOUT"} THE FIX: 💧 {fmt(waterL)} L {fixOn ? "SAVED" : "WASTED"}
             </p>
           ) : (
             <p className={r.starting} role="status" data-testid="no-readings">starting…</p>
