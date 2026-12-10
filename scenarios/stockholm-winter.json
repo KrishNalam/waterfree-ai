@@ -1,0 +1,10 @@
+{
+  "key": "stockholm-winter",
+  "name": "Stockholm winter week (Jan 2024)",
+  "location": {"name": "Stockholm", "lat": 59.3293, "lon": 18.0686},
+  "start_date": "2024-01-15",
+  "end_date": "2024-01-21",
+  "weather_fixture": "stockholm_2024-01-15_2024-01-21.csv",
+  "faults": [],
+  "grid_co2_kg_per_kwh": 0.045
+}

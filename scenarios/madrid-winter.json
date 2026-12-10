@@ -1,0 +1,10 @@
+{
+  "key": "madrid-winter",
+  "name": "Madrid winter week (Jan 2024)",
+  "location": {"name": "Madrid", "lat": 40.4168, "lon": -3.7038},
+  "start_date": "2024-01-15",
+  "end_date": "2024-01-21",
+  "weather_fixture": "madrid_2024-01-15_2024-01-21.csv",
+  "faults": [],
+  "grid_co2_kg_per_kwh": 0.15
+}
