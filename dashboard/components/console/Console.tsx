@@ -81,7 +81,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
   const forecast = useMemo(() => forecastNext12h(data.forecast, latest?.t), [data.forecast, latest?.t]);
   const gridFactor = (run.constants as Record<string, unknown> | null)?.[GRID_CO2_KEY];
   const prog = latest ? progress(latest.minutes_cum, run.horizon_min) : null;
-  const days = Math.max(1, Math.ceil(run.horizon_min / 1440));
+  const days = Math.max(1, Math.ceil((run.horizon_min ?? 10080) / 1440));
   const fixOn = run.controller !== "none";
   // ON: water saved vs all-tower cooling; OFF: water the tower actually evaporated.
   const waterL = latest ? (fixOn ? (totals?.waterSavedL ?? null) : latest.water_l_cum) : null;
