@@ -26,7 +26,7 @@ export type DataCentreBoxProps = {
 };
 
 const SPARK_W = 600;
-const SPARK_H = 120;
+const SPARK_H = 40;
 
 const SPLIT_LABEL: Record<HeatSplitKey, string> = { greenhouse: "greenhouse", tank: "heat store", dry: "dry cooler", tower: "tower" };
 
@@ -51,13 +51,6 @@ export function DataCentreBox({ latest, series, itCapacityKw, details = false, o
           <div className={`${s["con-kpi"]} ${s["con-num"]}`} data-testid="dc-it-kw">
             {fmt(latest.it_kw)}
             <small>kW</small>
-          </div>
-        </div>
-        <div>
-          <div className={s["con-lbl"]}>Training jobs</div>
-          <div className={`${s["con-kpi-sm"]} ${s["con-num"]}`} data-testid="dc-jobs">
-            {fmt(latest.jobs_running)} <span className={s["con-lbl"]}>running</span>{" "}
-            <span className={s["con-warn"]}>{fmt(latest.jobs_waiting)}</span> <span className={s["con-lbl"]}>waiting</span>
           </div>
         </div>
         {details && (
@@ -89,9 +82,10 @@ export function DataCentreBox({ latest, series, itCapacityKw, details = false, o
         </div>
       )}
       <div className={s["con-spark-wrap"]}>
-        <div className={s["con-lbl"]}>Load · last 24 h</div>
+        <div className={s["con-lbl"]}>IT load · last 24 h</div>
         <svg
           className={s["con-spark"]}
+          style={{ height: 40 }}
           viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
           preserveAspectRatio="none"
           role="img"

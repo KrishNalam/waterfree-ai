@@ -41,9 +41,11 @@ export function GreenhouseBox({ view, growthDay, details = false, onOpenPanel, c
           <div className={`${s["con-num"]} ${s["con-flow-greenhouse"]}`} data-testid="gh-reused">
             {fmt(view.reusedKw)} kW reused
           </div>
-          <div className={`${s["con-num"]} ${s["con-lbl"]}`} data-testid="gh-boiler">
-            boiler {fmt(view.boilerKw)} kW
-          </div>
+          {view.boilerKw > 0.5 && (
+            <div className={`${s["con-num"]} ${s["con-bad"]}`} data-testid="gh-boiler">
+              gas boiler on · {fmt(view.boilerKw)} kW
+            </div>
+          )}
         </div>
       </div>
       <div className={s["con-temp-gauge"]} role="img" aria-label="Greenhouse temperature against band">
@@ -73,10 +75,6 @@ export function GreenhouseBox({ view, growthDay, details = false, onOpenPanel, c
         <Plants />
       </div>
       <div className={s["con-row"]}>
-        <span className={s["con-lbl"]} title={view.illustrativeLabel}>
-          
-          {view.illustrativeLabel}
-        </span>
         <span className={s["con-lbl"]}>
           {view.bandLowC !== null && view.bandHighC !== null ? `band ${fmt(view.bandLowC)}–${fmt(view.bandHighC)} °C` : "band —"}
         </span>

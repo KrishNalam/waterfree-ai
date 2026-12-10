@@ -40,7 +40,7 @@ export function DryCoolerBox({ view, onOpenPanel, className }: DryCoolerBoxProps
           <span data-testid="dry-kw">{fmt(view.qDryKw)}</span> <span className={s["con-lbl"]}>kW</span>
         </div>
         <div className={s["con-lbl"]}>
-          fan <span className={s["con-num"]}>{fmt(view.fanKw, 1)}</span> kW · {view.noWater ? "no water" : ""}
+          {view.noWater ? "uses no water" : ""}
         </div>
       </div>
     </ConsoleBox>

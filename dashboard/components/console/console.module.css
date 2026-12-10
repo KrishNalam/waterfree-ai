@@ -124,8 +124,8 @@
 .con-racks b { display: block; aspect-ratio: 1 / 1.5; background: var(--con-panel-2); border: 1px solid var(--con-line); }
 .con-racks b.con-rack-hot { background: color-mix(in srgb, var(--con-heat) 70%, var(--con-panel-2)); }
 .con-legend { margin-top: 6px; }
-.con-spark-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 160px; }
-.con-spark { display: block; width: 100%; flex: 1; min-height: 120px; }
+.con-spark-wrap { display: flex; flex-direction: column; gap: 6px; }
+.con-spark { display: block; width: 100%; height: 40px; }
 .con-spark-line { fill: none; stroke: var(--con-heat); stroke-width: 1.6; }
 .con-spark-area { fill: color-mix(in srgb, var(--con-heat) 20%, transparent); stroke: none; }
 .con-split { display: grid; gap: 6px; }
@@ -221,3 +221,4 @@
   .con-wire-flow { animation: none !important; }
   .con-fan-spin { animation: none !important; }
 }
+.con-bad { color: var(--con-bad); }

@@ -49,23 +49,6 @@ export function SiteBox(p: SiteBoxProps) {
           <span className={s["con-lbl"]}> °C out</span>
         </div>
       </div>
-      <div>
-        <div className={s["con-lbl"]}>Next 12 h</div>
-        {bars.length === 0 ? (
-          null
-        ) : (
-          <div className={s["con-fc"]} data-testid="site-forecast" role="img" aria-label="Forecast temperature, next 12 hours">
-            {bars.map((b, i) => (
-              <span
-                key={b.t}
-                className={i === 0 ? s["con-fc-now"] : undefined}
-                style={{ height: `${heights[i]}%` }}
-                title={`${b.tempC.toFixed(1)} °C`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
       {p.details && (
         <div className={`${s["con-chips"]} ${s["con-more"]}`}>
           {p.scenarioName && <span className={s["con-chip"]}>{p.scenarioName}</span>}
