@@ -7,6 +7,8 @@ export async function createClient() {
   const cookieStore = await cookies();
   const { url, anonKey } = supabaseEnv();
   return createServerClient<Database>(url, anonKey, {
+    // Never let a slow auth/db call hang the request until the platform kills it.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(5000) }) },
     cookies: {
       getAll() {
         return cookieStore.getAll();

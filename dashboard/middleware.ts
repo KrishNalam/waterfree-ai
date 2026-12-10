@@ -7,6 +7,8 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const { url, anonKey } = supabaseEnv();
   const supabase = createServerClient(url, anonKey, {
+    // Never let a slow auth/db call hang the request until the platform kills it.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(5000) }) },
     cookies: {
       getAll() {
         return request.cookies.getAll();

@@ -119,3 +119,8 @@
 @media (prefers-reduced-motion: reduce) {
   .con-prog i { transition: none; }
 }
+.con-live { font-family: var(--con-mono); font-size: 11px; letter-spacing: 0.06em; padding: 3px 8px; border: 1px solid var(--con-line-2); color: var(--con-leaf); }
+.con-live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--con-leaf); margin-right: 6px; vertical-align: 1px; }
+.con-seg { display: inline-flex; border: 1px solid var(--con-line-2); }
+.con-seg a { padding: 5px 10px; font-family: var(--con-mono); font-size: 12px; color: var(--con-muted); text-decoration: none; }
+.con-seg a[aria-current="true"] { background: var(--con-panel-2, var(--con-panel)); color: var(--con-fg, inherit); box-shadow: inset 0 -2px 0 var(--con-water); }
