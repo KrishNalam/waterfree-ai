@@ -1,0 +1,6 @@
+.svg{width:100%;height:auto;display:block;max-height:280px;font-family:inherit}
+.dot{fill:#c46f00}
+.box{fill:#fff;stroke:#111;stroke-width:2}
+.t{fill:#111}.m{fill:#595959}.red{fill:#d0141e}
+@media (prefers-reduced-motion:reduce){.dot{display:none}}
+@media (max-width:600px){.svg{max-height:none}}
