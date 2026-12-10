@@ -130,7 +130,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
             widths={connectorWidths(latest)}
             flows={{ gh: latest.q_gh_kw, tankIn: latest.q_tank_in_kw, tankOut: latest.q_tank_out_kw, dry: latest.q_dry_kw, tower: latest.q_tower_kw }}
           />
-          <WaterBox totals={totals} latest={latest} details={details} onOpenPanel={setPanel} />
+          <WaterBox totals={totals} latest={latest} towerKw={latest?.q_tower_kw} details={details} onOpenPanel={setPanel} />
           <DataCentreBox latest={latest} series={loadSeries} itCapacityKw={site.it_capacity_kw} details={details} onOpenPanel={setPanel} />
           <SiteBox
             locationName={scenario.location_name}
