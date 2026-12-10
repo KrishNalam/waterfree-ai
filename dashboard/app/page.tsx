@@ -1,6 +1,7 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { Console, type ConsoleInitial } from "@/components/console/Console";
-import s from "@/components/console/ConsolePage.module.css";
+import { Header } from "@/components/report/Header";
+import { ReportPage } from "@/components/report/ReportPage";
+import r from "@/components/report/report.module.css";
 import { loadConsoleData } from "@/lib/console-load";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,13 +28,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   if (!site || !run) {
     return (
-      <div className={`console-root ${s["con-page"]}`}>
-        <header className={s["con-header"]}>
-          <h1 className={s["con-brand"]}>
-            Heat Reuse Console <span>· {site?.name ?? "Demo A"}</span>
-          </h1>
-        </header>
-        <p className={s["con-banner"]} role="status">starting…</p>
+      <div className={`report-root ${r.page}`}>
+        <Header live={false} day={null} days={7} location={site?.name ?? "Demo A"} tOutC={null} />
+        <p className={r.starting} role="status">starting…</p>
         <AutoRefresh active everyMs={2000} />
       </div>
     );
@@ -44,25 +41,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     supabase.from("scenarios").select("name, location_name, lat, lon").eq("key", run.scenario_key).maybeSingle(),
   ]);
   const scenario = scenarioRes.data;
-  const initial: ConsoleInitial = {
-    data: loaded.data,
-    commands: loaded.commands,
-    site: {
-      id: site.id,
-      slug: site.slug,
-      name: site.name,
-      it_capacity_kw: site.it_capacity_kw,
-      gh_loop_capacity_kw: site.gh_loop_capacity_kw,
-      dry_max_kw: site.dry_max_kw,
-      heating_setpoint_c: site.heating_setpoint_c,
-    },
-    scenario: {
-      name: scenario?.name ?? run.scenario_key,
-      location_name: scenario?.location_name ?? site.name,
-      lat: scenario?.lat ?? site.lat,
-      lon: scenario?.lon ?? site.lon,
-    },
-    isOperator: false,
-  };
-  return <Console key={run.id} initial={initial} />;
+  const pairRun = (c: string) => live!.find((r) => r.compare_group === pair && r.controller === c)!.id;
+  return (
+    <ReportPage
+      key={run.id}
+      data={loaded.data}
+      commands={loaded.commands}
+      location={scenario?.location_name ?? site.name}
+      noneRunId={pairRun("none")}
+      ruleRunId={pairRun("rule")}
+    />
+  );
 }
