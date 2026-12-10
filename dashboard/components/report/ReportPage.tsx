@@ -101,7 +101,7 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
       {error ? <p className={r.error} role="alert">{error}</p> : null}
 
       <section className={`${r.rule} ${r.hero}`}>
-        <p className={r.pitch}>SINCE BUILDER DAY STARTED (5:30 PM), A TYPICAL 1 MW DATA CENTRE EVAPORATED</p>
+        <p className={r.pitch}>SINCE BUILDER DAY STARTED (5:30 PM), A TYPICAL 1 MW AI DATA CENTRE EVAPORATED</p>
         <Ticker />
         <p className={r.pitch}>THAT HEAT COULD HAVE GROWN MANGOES IN TORONTO. 🥭</p>
         <p className={r.pitch}>↓ HERE&apos;S THE FIX, SIMULATED LIVE</p>
