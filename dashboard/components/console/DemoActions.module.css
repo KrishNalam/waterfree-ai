@@ -1,0 +1,4 @@
+.box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #ff8a3d; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.note { margin: 0; font-size: 13px; opacity: 0.8; max-width: 52ch; }

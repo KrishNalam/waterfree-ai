@@ -229,3 +229,4 @@
 .con-tower-hot .con-tank-used { background: linear-gradient(0deg, var(--con-bad), color-mix(in srgb, var(--con-bad) 55%, transparent)); }
 .con-tower-hot .con-water-big { color: var(--con-bad); }
 .con-dry-kw { color: var(--con-heat); }
+.con-dots { pointer-events: none; } @media (prefers-reduced-motion: reduce) { .con-dots { display: none; } }

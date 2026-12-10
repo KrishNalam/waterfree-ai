@@ -86,6 +86,15 @@ export function Connectors({ boardRef, widths, flows }: ConnectorsProps) {
                 style={{ strokeWidth: l.width, stroke: COLOR[l.key], animationDuration: period === null ? undefined : `${period}s` }}
                 data-width={l.width}
               />
+              {period !== null && (
+                <g fill={l.key === "tower" ? "#ff4d4d" : "var(--con-heat)"} className={s["con-dots"]}>
+                  {[0, 1, 2].map((i) => (
+                    <circle key={i} r={3}>
+                      <animateMotion dur={`${period * 2}s`} begin={`${-i * period * 2 / 3}s`} repeatCount="indefinite" path={l.d} />
+                    </circle>
+                  ))}
+                </g>
+              )}
               <text x={l.labelX} y={l.labelY} fill={COLOR[l.key]} textAnchor="middle">
                 {fmt(l.kw)} kW
               </text>
