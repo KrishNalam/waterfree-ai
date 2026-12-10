@@ -17,7 +17,7 @@ import {
   type CommandRow,
   type ConsoleData,
 } from "@/lib/console";
-import { feedModel, headerClock } from "@/lib/console-view";
+import { feedModel } from "@/lib/console-view";
 import { isRunActive } from "@/lib/live";
 import { ConsoleBoard } from "./Board";
 import { Connectors } from "./Connectors";
@@ -31,6 +31,8 @@ import { WaterBox } from "./WaterBox";
 import type { PanelKey } from "./Box";
 import s from "./ConsolePage.module.css";
 import { useConsoleData } from "./useConsoleData";
+
+const BATHTUB_L = 150;
 
 export type ConsoleSite = {
   id: string;
@@ -79,6 +81,10 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
   const forecast = useMemo(() => forecastNext12h(data.forecast, latest?.t), [data.forecast, latest?.t]);
   const gridFactor = (run.constants as Record<string, unknown> | null)?.[GRID_CO2_KEY];
   const prog = latest ? progress(latest.minutes_cum, run.horizon_min) : null;
+  const days = Math.max(1, Math.ceil(run.horizon_min / 1440));
+  const fixOn = run.controller !== "none";
+  // ON: water saved vs all-tower cooling; OFF: water the tower actually evaporated.
+  const waterL = latest ? (fixOn ? (totals?.waterSavedL ?? null) : latest.water_l_cum) : null;
 
   return (
     <div className={`console-root ${s["con-page"]}`}>
@@ -93,18 +99,34 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
           </span>
         ) : null}
         <div className={s["con-hdr-right"]}>
-          <div className={s["con-seg"]} role="group" aria-label="Controller">
-            {(["rule", "none"] as const).map((c) => (
-              <Link key={c} href={c === "rule" ? "/" : "/?c=none"} aria-current={run.controller === c ? "true" : undefined}>
-                {c}
-              </Link>
-            ))}
+          <div className={s["con-fix"]} role="group" aria-label="Fix">
+            <span className={s["con-fix-lbl"]}>Fix</span>
+            <Link href="/" aria-current={fixOn ? "true" : undefined} className={s["con-fix-on"]}>
+              ON <small>With fix</small>
+            </Link>
+            <Link href="/?c=none" aria-current={!fixOn ? "true" : undefined} className={s["con-fix-off"]}>
+              OFF <small>Without fix</small>
+            </Link>
           </div>
-          <span className={`${s["con-num"]}`} data-testid="sim-clock" title="Simulated time, UTC">
-            {headerClock(latest?.sim_time)}
-          </span>
+          {prog ? (
+            <span className={`${s["con-num"]} ${s["con-day"]}`} data-testid="sim-day">
+              Day {Math.min(days, Math.floor(latest!.minutes_cum / 1440) + 1)} of {days}
+            </span>
+          ) : null}
         </div>
       </header>
+
+      <section className={s["con-hero"]}>
+        <p className={s["con-hero-line"]}>
+          Data centres evaporate millions of litres of water. We give the heat to a greenhouse instead.
+        </p>
+        {waterL !== null ? (
+          <p className={`${s["con-hero-count"]} ${fixOn ? "" : s["con-hero-bad"]}`} data-testid="hero-water">
+            💧 {Math.round(waterL).toLocaleString("en-US")} L {fixOn ? "saved" : "evaporated"} · 🛁{" "}
+            {Math.round(waterL / BATHTUB_L).toLocaleString("en-US")} bathtubs
+          </p>
+        ) : null}
+      </section>
 
       {error ? (
         <p className={s["con-error"]} role="alert">
