@@ -40,6 +40,7 @@ export function SiteBox(p: SiteBoxProps) {
       <h2 className={s["con-h2"]}>
         Site &amp; weather {coords && <em>{coords}</em>}
       </h2>
+      <div className={s["con-cap"]}>Outdoor weather right now</div>
       <div className={s["con-row"]}>
         <div className={s["con-loc"]} data-testid="site-name">
           {p.locationName}

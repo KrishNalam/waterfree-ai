@@ -18,8 +18,9 @@ export function DryCoolerBox({ view, onOpenPanel, className }: DryCoolerBoxProps
   return (
     <ConsoleBox panel="dry" label="Dry cooler" className={className} onOpenPanel={onOpenPanel}>
       <h2 className={`${s["con-h2"]} ${s["con-span-all"]}`}>
-        Dry cooler <em>{view.limitKw === null ? "limit —" : `max ${fmt(view.limitKw)} kW`}</em>
+        Dry cooler
       </h2>
+      <div className={`${s["con-cap"]} ${s["con-span-all"]}`}>Free cooling from cold outdoor air</div>
       <svg className={s["con-fan"]} viewBox="0 0 64 64" aria-hidden="true" data-testid="dry-fan-svg">
         <circle cx="32" cy="32" r="30" fill="none" stroke="var(--con-line-2)" />
         <g
