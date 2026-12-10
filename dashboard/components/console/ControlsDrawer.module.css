@@ -1,0 +1,115 @@
+/* Controls drawer (T044). Tokens mirror the console board (--con-*), redefined here so the drawer works anywhere. */
+.con-drawer-root {
+  --con-panel: #10161a;
+  --con-panel-2: #141c21;
+  --con-line: #23303a;
+  --con-fg: #d9e2e7;
+  --con-muted: #7f909b;
+  --con-heat: #ff8a3d;
+  --con-leaf: #6fcf7a;
+  --con-warn: #f2c14e;
+  --con-bad: #ff5d5d;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+}
+.con-drawer-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.con-drawer {
+  position: relative;
+  width: min(420px, 100vw);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--con-panel);
+  color: var(--con-fg);
+  border-left: 1px solid var(--con-line);
+  padding: 1rem 1.1rem 2rem;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
+}
+.con-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.con-drawer-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.con-drawer-section {
+  border-top: 1px solid var(--con-line);
+  padding: 0.9rem 0 0.4rem;
+  margin-top: 0.9rem;
+}
+.con-drawer-h {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--con-muted);
+}
+.con-drawer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.con-drawer-grid :global(.span-all),
+.con-drawer-span {
+  grid-column: 1 / -1;
+}
+.con-drawer-note {
+  margin: 0.4rem 0;
+  font-size: 0.82rem;
+  color: var(--con-muted);
+}
+.con-drawer-warn {
+  margin: 0.4rem 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--con-warn);
+  border: 1px solid var(--con-warn);
+  border-radius: 4px;
+}
+.con-drawer-error {
+  margin: 0.4rem 0;
+  font-size: 0.82rem;
+  color: var(--con-bad);
+}
+.con-drawer-slider {
+  margin-bottom: 0.9rem;
+}
+.con-drawer-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+.con-drawer-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--con-heat);
+}
+.con-drawer-range {
+  width: 100%;
+  accent-color: var(--con-heat);
+}
+.con-drawer-status {
+  font-size: 0.78rem;
+  color: var(--con-muted);
+}
+.con-drawer-status-pending {
+  color: var(--con-warn);
+}
+.con-drawer-status-applied {
+  color: var(--con-leaf);
+}
+.con-drawer-faults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -1,0 +1,223 @@
+/* Console boxes (T028). Tokens from docs/design/console-mockup.html, scoped as --con-* so they never touch the global theme. */
+.con-box,
+.con-wires,
+.con-board {
+  --con-bg: #0b0f12;
+  --con-panel: #10161a;
+  --con-panel-2: #141c21;
+  --con-line: #23303a;
+  --con-line-2: #2e3e4a;
+  --con-fg: #d9e2e7;
+  --con-muted: #7f909b;
+  --con-faint: #4f606b;
+  --con-water: #3fa7ff;
+  --con-heat: #ff8a3d;
+  --con-cool: #5fd4e6;
+  --con-leaf: #6fcf7a;
+  --con-warn: #f2c14e;
+  --con-bad: #ff5d5d;
+  --con-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --con-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --con-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* board grid */
+.con-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) minmax(280px, 360px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "water dc setup" "water dc dry" "water dc gh";
+  column-gap: 64px;
+  row-gap: 14px;
+  min-height: 640px;
+}
+.con-board-tank {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "water dc setup" "water dc dry" "water dc tank" "water dc gh";
+}
+
+/* box frame */
+.con-box {
+  position: relative;
+  z-index: 1;
+  background: var(--con-panel);
+  color: var(--con-fg);
+  font-family: var(--con-body);
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid var(--con-line);
+  padding: 14px;
+  min-width: 0;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.con-box:hover { border-color: var(--con-line-2); }
+.con-box:focus-visible,
+.con-info:focus-visible { outline: 2px solid var(--con-water); outline-offset: 2px; }
+.con-box-water { grid-area: water; }
+.con-box-dc { grid-area: dc; }
+.con-box-setup { grid-area: setup; }
+.con-box-dry { grid-area: dry; }
+.con-box-tank { grid-area: tank; }
+.con-box-gh { grid-area: gh; }
+
+.con-corner { position: absolute; width: 8px; height: 8px; border-color: var(--con-line-2); border-style: solid; }
+.con-tl { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.con-br { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+.con-h2 {
+  font-family: var(--con-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--con-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.con-h2 em { font-style: normal; font-family: var(--con-mono); font-weight: 400; letter-spacing: 0.04em; color: var(--con-faint); font-size: 11px; text-transform: none; }
+.con-span-all { grid-column: 1 / -1; }
+
+.con-num { font-family: var(--con-mono); font-variant-numeric: tabular-nums; }
+.con-lbl { font-family: var(--con-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--con-muted); }
+.con-warn { color: var(--con-warn); }
+.con-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.con-more { }
+.con-legend { font-size: 11px; color: var(--con-muted); }
+
+/* water rail */
+.con-box-water { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 8px; }
+.con-box-water .con-h2 { writing-mode: vertical-rl; transform: rotate(180deg); }
+.con-tank {
+  position: relative; flex: 1; width: 28px; min-height: 260px;
+  border: 1px solid var(--con-line-2);
+  background: repeating-linear-gradient(0deg, transparent 0 19px, var(--con-line) 19px 20px);
+  overflow: hidden;
+}
+.con-tank-base {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--con-pct, 0%);
+  border-top: 1px dashed var(--con-muted);
+  background: color-mix(in srgb, var(--con-water) 10%, transparent);
+}
+.con-tank-used {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--con-pct, 0%);
+  background: linear-gradient(0deg, var(--con-water), color-mix(in srgb, var(--con-water) 55%, transparent));
+  transition: height 0.3s;
+}
+.con-water-big { font-size: 15px; font-weight: 600; color: var(--con-water); text-align: center; line-height: 1.1; }
+.con-water-sub { font-size: 10px; color: var(--con-muted); text-align: center; line-height: 1.25; }
+.con-info {
+  background: none; border: 1px solid var(--con-line-2); width: 20px; height: 20px; border-radius: 50%;
+  font-family: var(--con-mono); font-size: 11px; color: var(--con-muted); cursor: pointer; padding: 0;
+}
+
+/* data centre */
+.con-box-dc { display: flex; flex-direction: column; gap: 14px; }
+.con-dc-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 24px; }
+.con-kpi { font-size: 44px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.con-kpi small { font-size: 16px; color: var(--con-muted); margin-left: 4px; }
+.con-kpi-sm { font-size: 22px; font-weight: 500; line-height: 1.2; }
+.con-racks { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+.con-racks b { display: block; aspect-ratio: 1 / 1.5; background: var(--con-panel-2); border: 1px solid var(--con-line); }
+.con-racks b.con-rack-hot { background: color-mix(in srgb, var(--con-heat) 70%, var(--con-panel-2)); }
+.con-legend { margin-top: 6px; }
+.con-spark-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 160px; }
+.con-spark { display: block; width: 100%; flex: 1; min-height: 120px; }
+.con-spark-line { fill: none; stroke: var(--con-heat); stroke-width: 1.6; }
+.con-spark-area { fill: color-mix(in srgb, var(--con-heat) 20%, transparent); stroke: none; }
+.con-split { display: grid; gap: 6px; }
+.con-split-bar { display: flex; height: 14px; border: 1px solid var(--con-line); }
+.con-split-bar span { transition: flex-grow 0.4s; flex-basis: 0; min-width: 0; }
+.con-split-greenhouse { background: var(--con-heat); }
+.con-split-tank { background: color-mix(in srgb, var(--con-heat) 55%, var(--con-warn)); }
+.con-split-dry { background: var(--con-cool); }
+.con-split-tower { background: var(--con-water); }
+.con-flows { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+.con-flows b { font-weight: 500; }
+.con-flow-greenhouse { color: var(--con-heat); }
+.con-flow-tank { color: color-mix(in srgb, var(--con-heat) 55%, var(--con-warn)); }
+.con-flow-dry { color: var(--con-cool); }
+.con-flow-tower { color: var(--con-water); }
+
+/* site & weather */
+.con-box-setup { display: grid; gap: 10px; }
+.con-loc { font-family: var(--con-display); font-size: 22px; font-weight: 600; line-height: 1.1; }
+.con-tout { font-size: 22px; }
+.con-fc { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 44px; }
+.con-fc span { background: color-mix(in srgb, var(--con-cool) 45%, var(--con-panel-2)); min-height: 2px; }
+.con-fc span.con-fc-now { background: var(--con-cool); }
+.con-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.con-chip { font-family: var(--con-mono); font-size: 11px; padding: 2px 7px; border: 1px solid var(--con-line-2); color: var(--con-muted); }
+.con-chip-on { border-color: var(--con-leaf); color: var(--con-leaf); }
+
+/* dry cooler */
+.con-box-dry { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
+.con-fan { width: 64px; height: 64px; }
+.con-fan g { transform-origin: 32px 32px; }
+.con-fan-spin { animation: con-spin linear infinite; }
+.con-dry-kw { font-size: 26px; }
+@keyframes con-spin { to { transform: rotate(360deg); } }
+
+/* heat store */
+.con-box-tank { display: grid; gap: 10px; }
+.con-tank-flows { font-size: 12px; text-align: right; }
+.con-soc { position: relative; height: 10px; border: 1px solid var(--con-line); background: var(--con-panel-2); }
+.con-soc i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--con-heat), var(--con-warn)); transition: width 0.3s; }
+
+/* greenhouse */
+.con-box-gh { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 10px; }
+.con-gh-temp { font-size: 30px; }
+.con-gh-right { text-align: right; }
+.con-temp-gauge {
+  position: relative; height: 10px; border: 1px solid var(--con-line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--con-cool) 30%, transparent), color-mix(in srgb, var(--con-leaf) 30%, transparent) 50%, color-mix(in srgb, var(--con-heat) 30%, transparent));
+}
+.con-band { position: absolute; top: -1px; bottom: -1px; border-left: 1px dashed var(--con-fg); border-right: 1px dashed var(--con-fg); opacity: 0.5; }
+.con-mark { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--con-fg); transition: left 0.3s; }
+.con-mark-out { background: var(--con-bad); }
+.con-mini { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; }
+.con-plants { min-height: 90px; height: 150px; border: 1px solid var(--con-line); background: linear-gradient(180deg, var(--con-panel-2), var(--con-panel)); }
+.con-plants svg { display: block; width: 100%; height: 100%; }
+
+/* connectors */
+.con-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+.con-wires text { font-family: var(--con-mono); font-size: 11px; }
+.con-wire-back { fill: none; stroke: var(--con-line-2); stroke-linecap: round; }
+.con-wire { fill: none; opacity: 0.95; }
+.con-wire-flow { stroke-dasharray: 10 8; animation: con-dash linear infinite; }
+@keyframes con-dash { to { stroke-dashoffset: -18; } }
+
+/* tablet and narrower: single column, wires hidden, water gauge horizontal */
+@media (max-width: 900px) {
+  .con-board,
+  .con-board-tank {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "water" "dc" "setup" "dry" "tank" "gh";
+    column-gap: 0;
+    min-height: 0;
+  }
+  .con-board:not(.con-board-tank) { grid-template-areas: "water" "dc" "setup" "dry" "gh"; }
+  .con-wires { display: none; }
+  .con-box-water { flex-direction: row; padding: 10px 12px; }
+  .con-box-water .con-h2 { writing-mode: horizontal-tb; transform: none; }
+  .con-tank {
+    min-height: 0; height: 22px; flex: 1; width: auto;
+    background: repeating-linear-gradient(90deg, transparent 0 19px, var(--con-line) 19px 20px);
+  }
+  .con-tank-base,
+  .con-tank-used { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: var(--con-pct, 0%); border-top: 0; }
+  .con-tank-base { border-right: 1px dashed var(--con-muted); }
+  .con-racks { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .con-kpi { font-size: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .con-box,
+  .con-box * { animation: none !important; transition: none !important; }
+  .con-wire-flow { animation: none !important; }
+  .con-fan-spin { animation: none !important; }
+}
