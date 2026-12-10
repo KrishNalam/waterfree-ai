@@ -197,6 +197,10 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
       {latest ? (
         <section className={r.rule}>
           <h2 className={r.bar}>EXHIBIT A — WHERE THE HEAT GOES</h2>
+          <p className={r.legendLine}>
+            SERVER HEAT (MIDDLE) FLOWS THROUGH THE PIPES: <b style={{ color: "var(--heat)" }}>ORANGE</b> = HEAT GOING TO THE GREENHOUSE,{" "}
+            <b style={{ color: "#3b9cff" }}>BLUE</b> = FREE AIR COOLING, <b style={{ color: "var(--wasted)" }}>RED</b> = WATER BURNED IN THE COOLING TOWER (LEFT).
+          </p>
           <div className={`${cs["con-page"]} ${r.plant}`}>
             <ConsoleBoard boardRef={boardRef} hasTank={false}>
               <Connectors
