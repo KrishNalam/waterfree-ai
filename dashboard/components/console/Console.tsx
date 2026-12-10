@@ -23,6 +23,7 @@ import { plainReason } from "@/lib/plain-reason";
 import { ConsoleBoard } from "./Board";
 import { Connectors } from "./Connectors";
 import { DataCentreBox } from "./DataCentreBox";
+import { DemoActions } from "./DemoActions";
 import { DryCoolerBox } from "./DryCoolerBox";
 import { GreenhouseBox } from "./GreenhouseBox";
 import { HeatStoreBox } from "./HeatStoreBox";
@@ -178,7 +179,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
         ) : null}
       </section>
 
-      <div id="demo-actions" />
+      <div id="demo-actions">{fixOn ? <DemoActions runId={run.id} /> : null}</div>
 
       <SidePanel
         panel={panel}

@@ -12,5 +12,8 @@ test("rule reason in plain words", () => {
   expect(plainReason("baseline: all heat to cooling tower; vent closed; training runs now (baseline never defers); gas boiler holds 18.0 °C")).toBe(
     "No fix: all heat goes to the cooling tower, which evaporates water; the gas boiler keeps the greenhouse at 18.0 °C.",
   );
+  expect(plainReason("greenhouse loop pump fault → no heat to greenhouse; vent closed; training runs now (greenhouse pump fault, heat cannot be reused)")).toBe(
+    "The greenhouse pump is broken, so no heat can go there.",
+  );
   expect(plainReason("something new")).toBe("Something new.");
 });

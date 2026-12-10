@@ -16,6 +16,7 @@ const RULES: [RegExp, string | null][] = [
   [/^training deferred/, "moved some computer work to when the greenhouse needs heat"],
   [/^training runs now \(greenhouse needs heat\)/, "running computer work now, the greenhouse needs the heat"],
   [/^baseline: all heat to cooling tower/, "no fix: all heat goes to the cooling tower, which evaporates water"],
+  [/^greenhouse loop pump fault/, "the greenhouse pump is broken, so no heat can go there"],
   [/^Greenhouse sensor stale/, "greenhouse sensor went quiet, so no heat is sent there to play safe"],
   [new RegExp(`^gas boiler holds ${N} °C`), "the gas boiler keeps the greenhouse at $1 °C"],
   [/^Startup:/, "starting up with everything at safe settings"],
