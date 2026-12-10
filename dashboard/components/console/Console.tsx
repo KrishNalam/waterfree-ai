@@ -19,13 +19,14 @@ import {
 } from "@/lib/console";
 import { feedModel } from "@/lib/console-view";
 import { isRunActive } from "@/lib/live";
+import { plainReason } from "@/lib/plain-reason";
 import { ConsoleBoard } from "./Board";
 import { Connectors } from "./Connectors";
 import { DataCentreBox } from "./DataCentreBox";
 import { DryCoolerBox } from "./DryCoolerBox";
 import { GreenhouseBox } from "./GreenhouseBox";
 import { HeatStoreBox } from "./HeatStoreBox";
-import { Hero } from "./Hero";
+import { HeatBar, Hero } from "./Hero";
 import { SidePanel } from "./SidePanel";
 import { SiteBox } from "./SiteBox";
 import { WaterBox } from "./WaterBox";
@@ -116,6 +117,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
       </header>
 
       <Hero waterL={waterL} fixOn={fixOn} />
+      {latest ? <HeatBar reading={latest} /> : null}
 
       {error ? (
         <p className={s["con-error"]} role="alert">
@@ -167,7 +169,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
                 <time>{f.timeLabel}</time>
                 <span className={s["con-feed-why"]}>
                   {f.override ? <span className={s["con-feed-tag"]}>OVERRIDE</span> : null}
-                  {f.reason}
+                  {plainReason(f.reason)}
                   {f.overrideCodes.length > 0 ? <span className={s["con-feed-codes"]}>{f.overrideCodes.join(" ")}</span> : null}
                 </span>
               </li>
@@ -175,6 +177,8 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
           </ol>
         ) : null}
       </section>
+
+      <div id="demo-actions" />
 
       <SidePanel
         panel={panel}
