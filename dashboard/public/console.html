@@ -110,7 +110,8 @@ canvas{display:block;width:100%}
 
 /* connectors */
 .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
-.wires text{font-family:var(--mono);font-size:11px}
+.wires text{font-family:var(--mono);font-size:11px;pointer-events:all}
+.wires path{pointer-events:stroke}
 
 /* feed */
 .feed{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
@@ -125,7 +126,7 @@ canvas{display:block;width:100%}
 /* drawer */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line-2);z-index:20;
   padding:calc(18px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) 18px;
-  transform:translateX(100%);transition:transform .25s ease;display:grid;grid-template-rows:auto auto auto 1fr;gap:14px;overflow:auto}
+  transform:translateX(100%);transition:transform .25s ease;display:grid;grid-template-rows:auto auto auto auto 1fr;gap:14px;overflow:auto}
 .drawer.open{transform:none}
 .drawer h3{font-family:var(--display);font-size:20px;margin:0}
 .drawer .close{background:none;border:1px solid var(--line-2);padding:4px 10px;cursor:pointer;font-family:var(--mono);font-size:12px}
@@ -254,7 +255,7 @@ html{scroll-snap-type:y mandatory}
   <section class="board" id="board">
     <svg class="wires" id="wires" aria-hidden="true"></svg>
 
-    <div class="box water" id="b-water" tabindex="0" data-panel="water">
+    <div class="box water" id="b-water" title="Water a normal cooling tower would evaporate." tabindex="0" data-panel="water">
       <span class="corner tl"></span><span class="corner br"></span>
       <h2>Tower water</h2>
       <div class="tank" id="tank"><div class="base" id="tank-base"></div><div class="used" id="tank-used"></div></div>
@@ -263,7 +264,7 @@ html{scroll-snap-type:y mandatory}
       <button class="info" id="w-info" aria-label="How water use is estimated" title="How water use is estimated">i</button>
     </div>
 
-    <div class="box dc" id="b-dc" tabindex="0" data-panel="dc">
+    <div class="box dc" id="b-dc" title="Servers turn electricity into heat." tabindex="0" data-panel="dc">
       <span class="corner tl"></span><span class="corner br"></span>
       <h2>Data centre <em>1 MW IT · 48 racks</em></h2>
       <div class="dc-head">
@@ -284,7 +285,7 @@ html{scroll-snap-type:y mandatory}
       </div>
     </div>
 
-    <div class="box setup" id="b-setup" tabindex="0" data-panel="setup">
+    <div class="box setup" id="b-setup" title="Real outdoor weather drives the simulation." tabindex="0" data-panel="setup">
       <span class="corner tl"></span><span class="corner br"></span>
       <h2>Site &amp; weather <em id="loc-coord">59.33°N 18.07°E</em></h2>
       <div class="row"><div class="loc" id="loc-name">Stockholm</div><div class="num" style="font-size:22px"><span id="tout">0.0</span><span class="lbl"> °C out</span></div></div>
@@ -292,14 +293,14 @@ html{scroll-snap-type:y mandatory}
       <div class="chips more"><span class="chip">winter week · Jan 2024</span><span class="chip">seed 42</span><span class="chip on" id="ctl-chip">controller: rule</span></div>
     </div>
 
-    <div class="box dry" id="b-dry" tabindex="0" data-panel="dry">
+    <div class="box dry" id="b-dry" title="Free cooling with outdoor air, no water." tabindex="0" data-panel="dry">
       <span class="corner tl"></span><span class="corner br"></span>
       <h2>Dry cooler <em id="dry-max">max 600 kW</em></h2>
       <svg class="fan" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="var(--line-2)"/><g id="fan"><path d="M32 32 C30 18 36 10 42 8 C42 18 38 26 32 32Z M32 32 C46 30 54 36 56 42 C46 42 38 38 32 32Z M32 32 C34 46 28 54 22 56 C22 46 26 38 32 32Z M32 32 C18 34 10 28 8 22 C18 22 26 26 32 32Z" fill="var(--cool)" opacity=".85"/></g><circle cx="32" cy="32" r="3" fill="var(--panel)"/></svg>
       <div><div class="num" style="font-size:26px"><span id="dry">0</span> <span class="lbl">kW</span></div><div class="lbl">fan <span class="num" id="dry-fan">0.0</span> kW · no water</div></div>
     </div>
 
-    <div class="box gh" id="b-gh" tabindex="0" data-panel="gh">
+    <div class="box gh" id="b-gh" title="Plants use the heat, so no gas boiler." tabindex="0" data-panel="gh">
       <span class="corner tl"></span><span class="corner br"></span>
       <h2>Greenhouse <em>tomatoes · 2,000 m²</em></h2>
       <div class="row">
@@ -313,7 +314,7 @@ html{scroll-snap-type:y mandatory}
     </div>
   </section>
 
-  <section class="feed" aria-label="Decision feed">
+  <section class="feed" id="b-feed" data-panel="feed" tabindex="0" style="cursor:pointer" title="Why the software sent the heat where it did." aria-label="Decision feed">
     <div class="row"><h2 class="lbl" style="margin:0">Controller decisions · newest first <span class="more">(all)</span></h2><span class="lbl num" id="dcount">0 changes</span></div>
     <ol id="feed"></ol>
   </section>
@@ -334,9 +335,9 @@ html{scroll-snap-type:y mandatory}
   </div>
   <div class="field">
     <span class="lbl">Controller</span>
-    <div class="seg" role="group" aria-label="Controller">
-      <button id="c-rule" aria-pressed="true">rule (reuse heat)</button>
-      <button id="c-none" aria-pressed="false">none (baseline)</button>
+    <div class="seg" title="With fix = smart controller. Without fix = a normal data centre (all heat to the tower)." role="group" aria-label="Controller">
+      <button title="With fix = smart controller. Without fix = a normal data centre (all heat to the tower)." id="c-rule" aria-pressed="true">rule (reuse heat)</button>
+      <button title="With fix = smart controller. Without fix = a normal data centre (all heat to the tower)." id="c-none" aria-pressed="false">none (baseline)</button>
     </div>
   </div>
   <div class="group">
@@ -354,6 +355,7 @@ html{scroll-snap-type:y mandatory}
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="row"><h3 id="d-title">Detail</h3><button class="close" id="d-close">Close · Esc</button></div>
   <div class="stats" id="d-stats"></div>
+  <p class="note" id="d-ex" style="color:var(--fg)"></p>
   <p class="note" id="d-note"></p>
   <div><div class="lbl" id="d-chart-lbl" style="margin-bottom:6px"></div><canvas class="big-chart" id="d-chart"></canvas></div>
 </aside>
@@ -510,8 +512,8 @@ function wires(r){
   ];
   svg.innerHTML = links.map((L,i)=>`
     <path d="${L.d}" stroke="${C.line2}" stroke-width="${W(L.kw)+4}" fill="none" stroke-linecap="round"/>
-    <path id="w${i}" d="${L.d}" stroke="${L.c}" stroke-width="${W(L.kw)}" fill="none" stroke-dasharray="${L.kw<1?'0 999':'10 8'}" opacity="${L.kw<1?.15:.95}"/>
-    <text x="${L.lx}" y="${L.ly}" fill="${L.c}" text-anchor="middle">${fmt(L.kw)} kW</text>`).join('');
+    <path id="w${i}" d="${L.d}" stroke="${L.c}" stroke-width="${W(L.kw)}" fill="none" stroke-dasharray="${L.kw<1?'0 999':'10 8'}" opacity="${L.kw<1?.15:.95}"><title>Where the heat is flowing right now (kW).</title></path>
+    <text x="${L.lx}" y="${L.ly}" fill="${L.c}" text-anchor="middle"><title>Where the heat is flowing right now (kW).</title>${fmt(L.kw)} kW</text>`).join('');
   links.forEach((L,i)=>{ const el=$('w'+i); el.dataset.kw=L.kw; });
 }
 let dash=0;
@@ -590,11 +592,13 @@ const panels={
   gh:{t:'Greenhouse',note:'Plants are illustrative until the crop model lands (M3). Sun and vent are part of the heat balance: heat vented on sunny afternoons is wasted.',lbl:'Inside vs outside temperature (°C) · last 48 h',chart:()=>lineChart($('d-chart'),[{f:d=>d.ght,c:C.leaf},{f:d=>d.to,c:C.cool}],576,-25,25,'°'),
     stats:()=>[['Inside',S.ght.toFixed(1)+' °C'],['Time in band',(S.minutes?S.comfort/S.minutes*100:100).toFixed(1)+'%'],['Sun now',fmt(S.sun)+' kW'],['Vented now',fmt(S.vent)+' kW'],['Pump energy',fmt(S.pumpE)+' kWh'],['Gas avoided',fmt(Math.max(0,S.gasBase-S.gas)/1000,1)+' MWh']]},
 };
-function drawDetail(){ const p=panels[open]; $('d-title').textContent=p.t; $('d-chart-lbl').textContent=p.lbl; $('d-note').textContent=p.note||''; $('d-note').hidden=!p.note;
+const EX={"water": "Most data centres dump heat by evaporating water in a cooling tower, about 2 L for every kWh of heat. A 1 MW site burns ~157,000 L a week. This column shows how much of that we avoided.", "dc": "Every watt a server uses ends up as heat: 1 kW of compute = 1 kW of heat. Inference must run now; training jobs can wait a few hours, so we schedule them for when the greenhouse needs heat.", "setup": "Hourly temperature and sunlight for this week. Cold outside = the greenhouse needs more heat, and outdoor air can cool for free.", "dry": "A big radiator with fans. When it's cold outside it removes heat without using any water. It only costs a bit of fan electricity.", "gh": "Our waste heat (~45 °C water) warms the greenhouse. That replaces a gas boiler, saving gas and CO₂, and the heat doesn't need a cooling tower at all.", "feed": "Every 5 simulated minutes a controller decides: greenhouse first while it needs heat, then the dry cooler if it's cold enough, the cooling tower only as a last resort."};
+panels.feed={t:'Controller decisions',lbl:'',chart:()=>{},stats:()=>[]};
+function drawDetail(){ const p=panels[open]; $('d-ex').textContent=EX[open]||''; $('d-chart').style.display=p.lbl?'':'none'; $('d-title').textContent=p.t; $('d-chart-lbl').textContent=p.lbl; $('d-note').textContent=p.note||''; $('d-note').hidden=!p.note;
   $('d-stats').innerHTML=p.stats().map(([k,v])=>`<div class="stat"><div class="lbl">${k}</div><div class="v num">${v}</div></div>`).join(''); p.chart(); }
 function openPanel(k){ open=k; $('drawer').classList.add('open'); $('scrim').classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); drawDetail(); $('d-close').focus(); }
 function closePanel(){ open=null; $('drawer').classList.remove('open'); $('scrim').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); }
-document.querySelectorAll('.box').forEach(b=>{ b.addEventListener('click',()=>openPanel(b.dataset.panel)); b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();openPanel(b.dataset.panel);} }); });
+document.querySelectorAll('.box,#b-feed').forEach(b=>{ b.addEventListener('click',()=>openPanel(b.dataset.panel)); b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();openPanel(b.dataset.panel);} }); });
 $('d-close').onclick=closePanel; $('scrim').onclick=closePanel; addEventListener('keydown',e=>{ if(e.key==='Escape') closePanel(); });
 
 // controls
