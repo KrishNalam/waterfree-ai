@@ -222,3 +222,10 @@
   .con-fan-spin { animation: none !important; }
 }
 .con-bad { color: var(--con-bad); }
+
+/* plain one-line caption under a box title */
+.con-cap { font-size: 12px; color: var(--con-muted); margin: -4px 0 6px; line-height: 1.25; }
+/* tower using water -> red column + value */
+.con-tower-hot .con-tank-used { background: linear-gradient(0deg, var(--con-bad), color-mix(in srgb, var(--con-bad) 55%, transparent)); }
+.con-tower-hot .con-water-big { color: var(--con-bad); }
+.con-dry-kw { color: var(--con-heat); }

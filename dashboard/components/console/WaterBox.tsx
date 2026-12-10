@@ -11,21 +11,25 @@ import s from "./console.module.css";
 export type WaterBoxProps = {
   totals: Pick<Totals, "waterFactor" | "waterSavedL" | "waterWithoutReuseL">;
   latest: Pick<ConsoleReading, "water_l_cum" | "it_kwh_cum">;
+  /** tower heat now (kW); > 0 turns the column and value red. */
+  towerKw?: number | null;
   details?: boolean;
   onOpenPanel?: (key: PanelKey) => void;
   className?: string;
 };
 
 /** Tower-water gauge: fill = water_l_cum, dashed line = it_kwh_cum·WF (all-tower use), big number = water saved. */
-export function WaterBox({ totals, latest, details = false, onOpenPanel, className }: WaterBoxProps) {
+export function WaterBox({ totals, latest, towerKw, details = false, onOpenPanel, className }: WaterBoxProps) {
   const without = totals.waterWithoutReuseL;
   const used = latest.water_l_cum;
   const scale = gaugeScale(Math.max(used, without ?? 0));
   const fill = gaugePct(used, scale);
   const base = without === null ? null : gaugePct(without, scale);
+  const hot = (towerKw ?? 0) > 0;
   return (
-    <ConsoleBox panel="water" label="Tower water" className={className} onOpenPanel={onOpenPanel}>
+    <ConsoleBox panel="water" label="Tower water" className={`${className ?? ""} ${hot ? s["con-tower-hot"] : ""}`} onOpenPanel={onOpenPanel}>
       <h2 className={s["con-h2"]}>Tower water</h2>
+      <div className={s["con-cap"]}>Water a normal cooling tower would evaporate</div>
       <div
         className={s["con-tank"]}
         role="img"
