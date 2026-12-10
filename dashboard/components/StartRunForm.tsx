@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const CUSTOM = "__custom__";
 
-export function StartRunForm({ siteId, scenarios }: { siteId: string; scenarios: { key: string; name: string }[] }) {
+export function StartRunForm({ siteId, siteSlug, scenarios }: { siteId: string; siteSlug: string; scenarios: { key: string; name: string }[] }) {
   const router = useRouter();
   const [scenario, setScenario] = useState(scenarios[0]?.key ?? CUSTOM);
   const [controller, setController] = useState<ControllerChoice>("all");
@@ -60,6 +60,10 @@ export function StartRunForm({ siteId, scenarios }: { siteId: string; scenarios:
       });
       if (e2) return setError(e2.message);
       setInfo(`Requested ${ids.length} run${ids.length === 1 ? "" : "s"}.`);
+      if (ids.length > 1) {
+        const { data: g } = await supabase.from("runs").select("compare_group").eq("id", ids[0]).single();
+        if (g?.compare_group) return router.push(`/sites/${siteSlug}/compare/${g.compare_group}`);
+      }
       router.refresh();
     } finally {
       setBusy(false);

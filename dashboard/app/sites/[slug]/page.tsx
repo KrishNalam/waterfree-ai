@@ -20,6 +20,9 @@ export default async function SitePage({ params }: { params: Promise<{ slug: str
     supabase.from("scenarios").select("key, name, location_name").order("key"),
   ]);
   const names = new Map((scenarios ?? []).map((s) => [s.key, s.name]));
+  // runs per compare group: a compare page is only worth linking for 2 or 3 runs
+  const groupSize = new Map<string, number>();
+  for (const r of runs ?? []) if (r.compare_group) groupSize.set(r.compare_group, (groupSize.get(r.compare_group) ?? 0) + 1);
   const active = (runs ?? []).some((r) => r.status === "requested" || r.status === "running");
 
   return (
@@ -27,6 +30,7 @@ export default async function SitePage({ params }: { params: Promise<{ slug: str
       <h1>{site.name}</h1>
       <StartRunForm
         siteId={site.id}
+        siteSlug={site.slug}
         scenarios={(scenarios ?? []).map((s) => ({ key: s.key, name: s.name }))}
       />
       <AutoRefresh active={active} />
@@ -63,7 +67,12 @@ export default async function SitePage({ params }: { params: Promise<{ slug: str
                   </td>
                   <td>
                     <Link href={`/sites/${site.slug}/runs/${r.id}`}>console</Link>
-
+                    {r.compare_group && (groupSize.get(r.compare_group) ?? 0) >= 2 ? (
+                      <>
+                        {" · "}
+                        <Link href={`/sites/${site.slug}/compare/${r.compare_group}`}>compare</Link>
+                      </>
+                    ) : null}
                   </td>
                 </tr>
               ))}
