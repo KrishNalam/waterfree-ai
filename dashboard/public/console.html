@@ -21,7 +21,7 @@ html,body{background:var(--bg);color:var(--fg)}
 body{font-family:var(--body);font-size:14px;line-height:1.45;
   padding-block:16px 28px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1320px;margin:0 auto;display:grid;gap:14px}
+.wrap{width:100%;max-width:none;margin:0;padding:0 24px;box-sizing:border-box;display:grid;gap:14px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 button{font:inherit;color:inherit}
@@ -44,7 +44,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;border-botto
 
 /* board */
 .board{position:relative;display:grid;
-  grid-template-columns:86px minmax(0,1fr) minmax(280px,360px);
+  grid-template-columns:90px minmax(0,1fr) 380px;
   grid-template-rows:auto auto minmax(0,1fr);
   grid-template-areas:"water dc setup" "water dc dry" "water dc gh";
   column-gap:64px;row-gap:14px;min-height:640px}
