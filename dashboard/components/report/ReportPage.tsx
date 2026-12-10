@@ -187,8 +187,8 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
           )}
           <div className={r.fix} role="group" aria-label="Fix">
             <span>FIX:</span>
-            <Link href="/" aria-current={fixOn ? "true" : undefined}>ON</Link>
-            <Link href="/?c=none" aria-current={!fixOn ? "true" : undefined}>OFF</Link>
+            <Link href="/live" aria-current={fixOn ? "true" : undefined}>ON</Link>
+            <Link href="/live?c=none" aria-current={!fixOn ? "true" : undefined}>OFF</Link>
           </div>
         </div>
         <WaterChart ruleRunId={ruleRunId} noneRunId={noneRunId} />
