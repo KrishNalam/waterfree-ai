@@ -6,8 +6,8 @@ import "./globals.css";
 const mono = Source_Code_Pro({ subsets: ["latin"], variable: "--font-report", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Greenhouse DC — data-centre heat warms a greenhouse, saves water",
-  description: "Waste heat from a data centre warms a greenhouse, cutting its heating and water use.",
+  title: "Water-Free Computing — data-centre heat grows food, saves water",
+  description: "A live simulation: a 1 MW data centre pipes its waste heat into a greenhouse instead of evaporating ~157,000 L of water a week in a cooling tower.",
 };
 export const dynamic = "force-dynamic";
 
