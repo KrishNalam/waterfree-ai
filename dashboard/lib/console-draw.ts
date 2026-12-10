@@ -206,16 +206,11 @@ export function connectorLinks(rects: BoardRects, widths: ConnectorWidths, flows
     },
     {
       key: "tower",
-      // tower right of the data centre (flow layout) or on its left (legacy rail)
-      ...(water.l >= dc.r
-        ? { d: linkPathH({ x: dc.r, y: cy(water) }, { x: water.l, y: cy(water) }), labelX: (dc.r + water.l) / 2, labelY: cy(water) - 12 }
-        : {
-            d: linkPathH({ x: dc.l, y: dc.t + (dc.b - dc.t) / 2 }, { x: water.r, y: dc.t + (dc.b - dc.t) / 2 }),
-            labelX: (dc.l + water.r) / 2,
-            labelY: dc.t + (dc.b - dc.t) / 2 - 12,
-          }),
+      d: linkPathH({ x: dc.l, y: dc.t + (dc.b - dc.t) / 2 }, { x: water.r, y: dc.t + (dc.b - dc.t) / 2 }),
       width: widths.tower,
       kw: flows.tower,
+      labelX: (dc.l + water.r) / 2,
+      labelY: dc.t + (dc.b - dc.t) / 2 - 12,
     },
   ];
   if (tank) {
