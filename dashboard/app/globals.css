@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; --bg:#fafafa; --fg:#1a1a1a; --muted:#666; --card:#fff; --line:#ddd; --accent:#1f6f4a; --err:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#eee; --muted:#9a9a9a; --card:#1e1e1e; --line:#333; --accent:#5cc28f; --err:#f2877f; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
+header.bar { display:flex; justify-content:space-between; align-items:center; padding:.75rem 1.25rem; border-bottom:1px solid var(--line); background:var(--card); }
+header.bar a { color:var(--fg); text-decoration:none; font-weight:600; }
+main { max-width:960px; margin:0 auto; padding:1.25rem; }
+a { color:var(--accent); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+form.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.75rem; align-items:end; }
+label { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem; color:var(--muted); }
+input, select, button { font:inherit; padding:.45rem .6rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+button { cursor:pointer; background:var(--accent); color:#fff; border-color:var(--accent); }
+button.secondary { background:transparent; color:var(--fg); border-color:var(--line); }
+button:disabled { opacity:.6; cursor:default; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line); font-size:.9rem; vertical-align:top; }
+.muted { color:var(--muted); }
+.error { color:var(--err); }
+.badge { padding:.1rem .45rem; border-radius:999px; border:1px solid var(--line); font-size:.8rem; }
+.badge.failed { color:var(--err); border-color:var(--err); }
+.badge.ctl-mpc { color:var(--accent); border-color:var(--accent); }
+.badge.running { color:var(--accent); border-color:var(--accent); }
+.span-all { grid-column:1 / -1; }
+/* Console page (T045): wider than the 960px reading column. */
+main:has(> .console-root) { max-width:1400px; padding:.75rem; }
