@@ -6,7 +6,7 @@ const RULES: [RegExp, string | null][] = [
   [/^greenhouse .* vent setpoint/, null],
   [/^gas boiler backs up/, null],
   [/^safe mode active$/, null],
-  [/^training runs now(?! \(greenhouse)/, null],
+  [/^training runs now(?! \(greenhouse needs)/, null],
   [new RegExp(`^Greenhouse ${N} °C < ${N} °C heating setpoint → up to ${N} kW to greenhouse`), "greenhouse is cold ($1 °C), so up to $3 kW of server heat goes to it"],
   [new RegExp(`^Greenhouse ${N} °C ≥ .*no heat needed`), "greenhouse is warm enough ($1 °C), no heat needed"],
   [new RegExp(`^up to ${N} kW to greenhouse`), "up to $1 kW of server heat goes to the greenhouse"],
