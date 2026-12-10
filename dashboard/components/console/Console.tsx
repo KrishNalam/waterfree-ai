@@ -25,14 +25,13 @@ import { DataCentreBox } from "./DataCentreBox";
 import { DryCoolerBox } from "./DryCoolerBox";
 import { GreenhouseBox } from "./GreenhouseBox";
 import { HeatStoreBox } from "./HeatStoreBox";
+import { Hero } from "./Hero";
 import { SidePanel } from "./SidePanel";
 import { SiteBox } from "./SiteBox";
 import { WaterBox } from "./WaterBox";
 import type { PanelKey } from "./Box";
 import s from "./ConsolePage.module.css";
 import { useConsoleData } from "./useConsoleData";
-
-const BATHTUB_L = 150;
 
 export type ConsoleSite = {
   id: string;
@@ -90,7 +89,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
     <div className={`console-root ${s["con-page"]}`}>
       <header className={s["con-header"]}>
         <h1 className={s["con-brand"]}>
-          Heat Reuse Console <span>· {site.name}</span>
+          Heat Reuse Console <span>· {scenario.location_name}</span>
         </h1>
         {active && realtime === "connected" ? <span className={s["con-live"]}>LIVE</span> : null}
         {realtime === "reconnecting" ? (
@@ -116,17 +115,7 @@ export function Console({ initial }: { initial: ConsoleInitial }) {
         </div>
       </header>
 
-      <section className={s["con-hero"]}>
-        <p className={s["con-hero-line"]}>
-          Data centres evaporate millions of litres of water. We give the heat to a greenhouse instead.
-        </p>
-        {waterL !== null ? (
-          <p className={`${s["con-hero-count"]} ${fixOn ? "" : s["con-hero-bad"]}`} data-testid="hero-water">
-            💧 {Math.round(waterL).toLocaleString("en-US")} L {fixOn ? "saved" : "evaporated"} · 🛁{" "}
-            {Math.round(waterL / BATHTUB_L).toLocaleString("en-US")} bathtubs
-          </p>
-        ) : null}
-      </section>
+      <Hero waterL={waterL} fixOn={fixOn} />
 
       {error ? (
         <p className={s["con-error"]} role="alert">
