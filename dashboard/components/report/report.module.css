@@ -1,0 +1,33 @@
+.page {
+  --ink: #111; --paper: #fff; --muted: #595959; --faint: #c9c9c9;
+  --heat: #c46f00; --saved: #1565c0; --wasted: #d0141e; --ok: #0cab2c;
+  color-scheme: light;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.7 var(--font-report), "Source Code Pro", ui-monospace, monospace;
+  text-transform: uppercase;
+  padding: 1rem 2rem;
+}
+.page * { font-family: inherit; }
+.header { padding-bottom: .25rem; }
+.headRow { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-weight: 700; letter-spacing: .04em; }
+.live { display: inline-flex; align-items: center; gap: .5rem; }
+.dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--ok); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
+.loc { color: var(--muted); }
+.rule { border-top: 4px double var(--ink); padding: .9rem 0; }
+.bar { display: block; margin: 0 0 .75rem; padding: .15rem .6rem; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; letter-spacing: .06em; }
+.pitch { margin: 0 0 .5rem; color: var(--muted); }
+.heroRow { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.big { margin: 0; font-size: clamp(2rem, 5vw, 4rem); font-weight: 800; line-height: 1.15; display: flex; flex-wrap: wrap; gap: .25em 1em; align-items: baseline; }
+.saved { color: var(--saved); }
+.wasted { color: var(--wasted); }
+.tubs { font-size: .5em; color: var(--ink); }
+.fix { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
+.fix a { color: var(--muted); text-decoration: none; border: 2px solid var(--faint); padding: .1rem .7rem; }
+.fix a[aria-current="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .page { padding: 1rem; } }
+.starting { color: var(--muted); }
+.error { color: var(--wasted); }
