@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { decideRedirect } from "@/lib/auth-redirect";
+import { decideRedirect, isPublicAsset } from "@/lib/auth-redirect";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 export async function middleware(request: NextRequest) {
@@ -19,9 +19,15 @@ export async function middleware(request: NextRequest) {
     },
   });
   // getUser() validates the JWT with the auth server (getSession() would trust the cookie).
-  const {
+  let {
     data: { user },
   } = await supabase.auth.getUser();
+  // Hackathon: no login wall; silently sign in as the demo account (cookies land on `response` via setAll).
+  const p = request.nextUrl.pathname;
+  if (!user && p !== "/login" && p !== "/login/" && !isPublicAsset(p)) {
+    const { data } = await supabase.auth.signInWithPassword({ email: "demo-a@example.com", password: "demo-a-password" });
+    user = data.user;
+  }
 
   const target = decideRedirect(request.nextUrl.pathname, user !== null);
   if (target) {
