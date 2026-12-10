@@ -9,7 +9,7 @@
   text-transform: uppercase;
   padding: 1rem 2rem;
 }
-.page * { font-family: inherit; }
+.page *:not(.plant *) { font-family: inherit; }
 .header { padding-bottom: .25rem; }
 .headRow { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-weight: 700; letter-spacing: .04em; }
 .live { display: inline-flex; align-items: center; gap: .5rem; }
@@ -31,3 +31,5 @@
 @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .page { padding: 1rem; } }
 .starting { color: var(--muted); }
 .error { color: var(--wasted); }
+.plant { text-transform: none; padding: 0; background: transparent; }
+.plant [class*="con-spark-wrap"] { display: none; }

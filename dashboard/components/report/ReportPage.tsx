@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useConsoleData } from "@/components/console/useConsoleData";
-import { baselineAt, computeTotals, type CommandRow, type ConsoleData } from "@/lib/console";
+import { baselineAt, commandInForce, computeTotals, connectorWidths, dryCoolerView, forecastNext12h, ghView, GRID_CO2_KEY, progress, type CommandRow, type ConsoleData } from "@/lib/console";
+import { ConsoleBoard } from "@/components/console/Board";
+import { Connectors } from "@/components/console/Connectors";
+import { DataCentreBox } from "@/components/console/DataCentreBox";
+import { DryCoolerBox } from "@/components/console/DryCoolerBox";
+import { GreenhouseBox } from "@/components/console/GreenhouseBox";
+import { SiteBox } from "@/components/console/SiteBox";
+import { WaterBox } from "@/components/console/WaterBox";
+import cs from "@/components/console/ConsolePage.module.css";
 import { isRunActive } from "@/lib/live";
 import { createClient } from "@/lib/supabase/client";
 import { ActionsRow } from "./ActionsRow";
-import { ExhibitA } from "./ExhibitA";
 import { ExhibitB, ExhibitC } from "./ExhibitBC";
 import { Header } from "./Header";
 import r from "./report.module.css";
@@ -71,7 +78,8 @@ function useNoneTotals(noneRunId: string): NoneTotals {
 export type ReportPageProps = { data: ConsoleData; commands: CommandRow[]; location: string; noneRunId: string; ruleRunId: string };
 
 export function ReportPage({ data: initial, commands: initialCommands, location, noneRunId, ruleRunId }: ReportPageProps) {
-  const { data, realtime, error } = useConsoleData(initial, initialCommands);
+  const { data, commands, realtime, error } = useConsoleData(initial, initialCommands);
+  const boardRef = useRef<HTMLElement | null>(null);
   const { run, latest, baseline } = data;
   const router = useRouter();
   const active = isRunActive(run.status);
@@ -94,6 +102,11 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
   // ON: water saved vs all-tower cooling (as the console hero); OFF: water the tower actually evaporated.
   const waterL = latest ? (fixOn ? (totals?.waterSavedL ?? null) : latest.water_l_cum) : null;
   const reasons = data.decisions.map((d) => d.reason);
+  const command = useMemo(() => commandInForce(commands, latest?.applied_command_id), [commands, latest?.applied_command_id]);
+  const forecast = useMemo(() => forecastNext12h(data.forecast, latest?.t), [data.forecast, latest?.t]);
+  const gridFactor = (run.constants as Record<string, unknown> | null)?.[GRID_CO2_KEY];
+  const prog = latest ? progress(latest.minutes_cum, run.horizon_min) : null;
+  const noPanel = () => {};
 
   return (
     <div className={`report-root ${r.page}`}>
@@ -124,15 +137,33 @@ export function ReportPage({ data: initial, commands: initialCommands, location,
       {latest ? (
         <section className={r.rule}>
           <h2 className={r.bar}>EXHIBIT A — WHERE THE HEAT GOES</h2>
-          <ExhibitA
-            itKw={latest.it_kw}
-            ghKw={latest.q_gh_kw}
-            tankKw={latest.q_tank_in_kw}
-            dryKw={latest.q_dry_kw}
-            towerKw={latest.q_tower_kw}
-            ghTempC={latest.gh_temp_c}
-            towerWaterL={latest.water_l_cum}
-          />
+          <div className={`${cs["con-page"]} ${r.plant}`}>
+            <ConsoleBoard boardRef={boardRef} hasTank={false}>
+              <Connectors
+                boardRef={boardRef}
+                widths={connectorWidths(latest)}
+                flows={{ gh: latest.q_gh_kw, tankIn: latest.q_tank_in_kw, tankOut: latest.q_tank_out_kw, dry: latest.q_dry_kw, tower: latest.q_tower_kw }}
+              />
+              {totals ? <WaterBox totals={totals} latest={latest} towerKw={latest.q_tower_kw} details={false} onOpenPanel={noPanel} /> : null}
+              {/* TODO: site capacity isn't passed to the report page; 1 MW demo site assumed. Load chart hidden via .plant CSS. */}
+              <DataCentreBox latest={latest} series={[]} itCapacityKw={1000} details={false} onOpenPanel={noPanel} />
+              <SiteBox
+                locationName={location}
+                lat={null /* TODO: scenario lat/lon not passed to the report page */}
+                lon={null}
+                tOutC={latest.t_out_c}
+                forecast={forecast}
+                scenarioName={location /* TODO: scenario name not passed */}
+                seed={run.seed}
+                controller={run.controller}
+                gridFactor={typeof gridFactor === "number" ? gridFactor : null}
+                details={false}
+                onOpenPanel={noPanel}
+              />
+              <DryCoolerBox view={dryCoolerView(latest, command, run.constants, run.site_config)} onOpenPanel={noPanel} />
+              <GreenhouseBox view={ghView(latest, run.site_config, run.constants)} growthDay={prog?.day ?? null} details={false} onOpenPanel={noPanel} />
+            </ConsoleBoard>
+          </div>
         </section>
       ) : null}
 
