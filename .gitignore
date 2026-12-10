@@ -1,0 +1,11 @@
+node_modules
+.next
+.env*
+!.env.example
+.vercel
+*.tsbuildinfo
+__pycache__
+.venv
+.pytest_cache
+.ruff_cache
+scripts/dev.env
