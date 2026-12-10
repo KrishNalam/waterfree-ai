@@ -287,7 +287,7 @@ export function assumptionsText(key: PanelKey, constants: unknown, siteConfig?: 
         `Backup boiler efficiency: ${fixed(eff, 2)} (gas heat in per heat out).`,
         `Gas CO₂ factor: ${fixed(gas, 3)} kg/kWh (estimate).`,
         `Grid CO₂ factor: ${fixed(grid, 3)} kg/kWh (estimate).`,
-        "Greenhouse thermal mass, plants and growth are simplified; plants and growth day in the box are illustrative until the crop model (M3).",
+        "Greenhouse thermal mass, plants and growth are simplified; plants and growth day in the box are illustrative.",
       ];
   }
 }

@@ -51,7 +51,7 @@ describe("console boxes (static render)", () => {
     const view = ghView({ ...latest, gh_temp_c: null }, site);
     const simple = html(h(GreenhouseBox, { view }));
     expect(simple).toContain("sensor offline");
-    expect(simple).toContain("illustrative until crop model (M3)");
+    expect(simple).toContain("illustrative");
     expect(simple).not.toContain("vent out");
     expect(html(h(GreenhouseBox, { view, details: true }))).toContain("vent out");
     expect(simple).toContain("400 kW reused"); // q_gh + q_tank_out

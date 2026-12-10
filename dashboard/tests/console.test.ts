@@ -392,7 +392,7 @@ describe("boxes", () => {
     expect(v.inBand).toBe(true);
     expect(v.statusLabel).toBeNull();
     expect(v.inBandPct).toBeCloseTo(75, 12);
-    expect(v.illustrativeLabel).toBe("illustrative until crop model (M3)");
+    expect(v.illustrativeLabel).toBe("illustrative");
     expect(ghView(reading({ gh_temp_c: 30 }), SITE).inBand).toBe(false);
 
     const off = ghView(reading({ gh_temp_c: null }), SITE);

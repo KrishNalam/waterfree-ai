@@ -519,7 +519,7 @@ export type GhView = {
   ventKw: number;
   inBandPct: number;
   /** Plants and growth day are illustrative until the crop model (M3). */
-  illustrativeLabel: "illustrative until crop model (M3)";
+  illustrativeLabel: "illustrative";
 };
 
 export function ghView(
@@ -544,7 +544,7 @@ export function ghView(
     sunKw: r.q_sun_kw,
     ventKw: r.q_vent_kw,
     inBandPct: comfortPct(r),
-    illustrativeLabel: "illustrative until crop model (M3)",
+    illustrativeLabel: "illustrative",
   };
 }
 

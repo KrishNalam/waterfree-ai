@@ -74,7 +74,7 @@ export function GreenhouseBox({ view, growthDay, details = false, onOpenPanel, c
       </div>
       <div className={s["con-row"]}>
         <span className={s["con-lbl"]} title={view.illustrativeLabel}>
-          {typeof growthDay === "number" && Number.isFinite(growthDay) ? `Growth day ${fmt(growthDay, 1)}* · ` : ""}
+          
           {view.illustrativeLabel}
         </span>
         <span className={s["con-lbl"]}>
